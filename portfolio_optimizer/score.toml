@@ -1,0 +1,31 @@
+# Total score per strategy, 0-100, from the out-of-sample test.
+#
+# weight: how much the measure counts. Weights are rescaled to sum to 100%.
+# zero / full: the values that give 0 and 100 points. Values in between are linear.
+#
+# Copy this file, change it, and run with --score-config my_score.toml.
+
+[sharpe]            # return per unit of risk
+weight = 40
+zero = 0.0
+full = 1.5
+
+[max_drawdown]      # largest fall from a peak
+weight = 20
+zero = -0.60
+full = -0.10
+
+[cvar]              # average return on the worst 5% of days
+weight = 15
+zero = -0.04
+full = -0.01
+
+[spread]            # effective holdings as a share of all assets
+weight = 15
+zero = 0.0
+full = 1.0
+
+[turnover]          # share of the portfolio replaced per year
+weight = 10
+zero = 2.0
+full = 0.0

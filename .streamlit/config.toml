@@ -1,0 +1,21 @@
+[theme]
+base = "dark"
+primaryColor = "#ff9f1a"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#141414"
+textColor = "#e8e8e8"
+borderColor = "#333333"
+baseRadius = "2px"
+font = "monospace"
+baseFontSize = 14
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "type"
+
+[server]
+enableXsrfProtection = true
+enableCORS = true

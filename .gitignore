@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.DS_Store
+# secrets never belong in the repository
+.streamlit/secrets.toml
+.env
+.env.*
+*.pem
+*.key

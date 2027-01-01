@@ -1,0 +1,29 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"  # new vulnerabilities are found also when the code does not change
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt pip-audit
+      - run: pytest -q
+      # CVE-2026-137940 is in Pillow's ImageMath, which comes with Streamlit and is not used here.
+      # No fixed version exists yet. Remove the exception when it does.
+      - run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940

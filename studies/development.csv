@@ -1,0 +1,16 @@
+return_model,risk_model,max_sharpe_sharpe,min_volatility_vol,rank_correlation,volatility_error
+history,sample,0.7033,0.1615,0.0444,0.3306
+history,ledoit_wolf,0.7058,0.1617,0.0444,0.3339
+history,ewma,0.7001,0.1595,0.0444,0.2727
+shrunk,sample,0.7677,0.1615,0.0444,0.3306
+shrunk,ledoit_wolf,0.7748,0.1617,0.0444,0.3339
+shrunk,ewma,0.7703,0.1595,0.0444,0.2727
+bayes_stein,sample,0.7403,0.1615,0.0444,0.3306
+bayes_stein,ledoit_wolf,0.747,0.1617,0.0444,0.3339
+bayes_stein,ewma,0.7475,0.1595,0.0444,0.2727
+capm,sample,0.6608,0.1615,0.0529,0.3306
+capm,ledoit_wolf,0.6616,0.1617,0.0529,0.3339
+capm,ewma,0.6589,0.1595,0.0519,0.2727
+momentum,sample,0.8373,0.1615,0.0597,0.3306
+momentum,ledoit_wolf,0.8424,0.1617,0.0596,0.3339
+momentum,ewma,0.8031,0.1595,0.0588,0.2727
