@@ -77,7 +77,7 @@ def render() -> None:
             ("Default risk the spread covers, per year", percent(default, 2)),
             ("Default risk from the share price (Merton)",
              percent(credit.default_probability, 2) if credit else "–")]
-    right.dataframe(pd.DataFrame(rows, columns=["", "Value"]), hide_index=True)
+    right.dataframe(pd.DataFrame(rows, columns=["", "Value"]), hide_index=True, row_height=28)
     if rating:
         verdict = ("more than" if gap > rating[1] + 0.001 else "less than" if gap < rating[1] - 0.001
                    else "about as much as")

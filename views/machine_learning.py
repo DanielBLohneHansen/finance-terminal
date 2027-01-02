@@ -62,17 +62,18 @@ def render() -> None:
                 "(95% interval). "
                 "That is normal: easy patterns in prices are quickly traded away.")
 
+    test, money, honest = st.tabs(["Test", "Would it have made money?", "Look-ahead bias"])
     always = pd.Series(1.0, index=chance.index)
     rows = [(label, prediction.evaluate(result.rose, result.probability[n], threshold))
             for n, label in prediction.MODELS.items()]
     rows.append(("Always say up", prediction.evaluate(result.rose, always)))
-    left, right = st.columns([3, 2])
+    left, right = test.columns([3, 2])
     left.markdown("**Test on days the models had not seen**")
     left.dataframe(pd.DataFrame([{
         "Model": label, "Precision": _share(s["precision"]), "Recall": _share(s["recall"]),
         "F1": number(s["f1"], 2), "Accuracy": _share(s["accuracy"]),
         "AUC": number(s["auc"], 2), "Days it said up": percent(s["days_up"], 0)}
-        for label, s in rows]), hide_index=True)
+        for label, s in rows]), hide_index=True, row_height=28)
     left.caption(f"{number(len(chance))} trading days, {chance.index[0]:%b %Y}–{chance.index[-1]:%b %Y}. "
                  "Always saying up gets a high F1 score because it finds every rise, so compare with "
                  "that row. AUC 0.50 is guessing.")
@@ -81,26 +82,25 @@ def render() -> None:
         f"- **{label}** ({percent(float(result.importance.loc[key, name]), 0)} of the model's weight). "
         f"{WHY[key]}" for key, label in prediction.FEATURES.items()))
 
-    st.subheader("Would it have made money?")
     traded = prediction.strategy_returns(result.returns, chance, threshold)
     lines = pd.DataFrame({"model": traded, "hold": result.returns})
-    chart(st, charts.price_lines((1 + lines).cumprod() * 100, {
+    chart(money, charts.price_lines((1 + lines).cumprod() * 100, {
         "model": f"{prediction.MODELS[name]}, after 0.1% per trade", "hold": "Own the stock all the time"},
-        "Start = 100"))
-    st.caption("Owns the stock on days the model says up, otherwise cash without interest. Assumes "
+        "Start = 100"), "stretch")
+    money.caption("Owns the stock on days the model says up, otherwise cash without interest. Assumes "
                "trading at the closing price the signal is built on, which is slightly optimistic. "
                "Compare with other strategies in PERF.")
 
-    st.subheader("How look-ahead bias is avoided")
-    st.markdown("- Every feature is moved one day, so today's prediction only sees yesterday's close.\n"
-                "- The models only train on days before the ones they predict, and train again every "
-                "quarter. Days are never shuffled.\n"
-                "- The scaling is learned from the training days, not from the whole history.\n"
-                "- Today's unfinished trading day is left out.")
-    if st.toggle("Show what happens if the model peeks at today's price change", key="ml_peek"):
-        cheat = run_models(prices, True)
-        wrong = prediction.evaluate(cheat.rose, cheat.probability[name])
-        st.error(f"Precision jumps from {_share(scores['precision'])} to "
-                 f"**{_share(wrong['precision'])}**. A result that good is a sign of a mistake, "
-                 "not of a good model.")
-    st.caption(f"Prices up to {result.data_until:%d %b %Y}.")
+    with honest:
+        st.markdown("- Every feature is moved one day, so today's prediction only sees yesterday's close.\n"
+                    "- The models only train on days before the ones they predict, and train again every "
+                    "quarter. Days are never shuffled.\n"
+                    "- The scaling is learned from the training days, not from the whole history.\n"
+                    "- Today's unfinished trading day is left out.")
+        if st.toggle("Show what happens if the model peeks at today's price change", key="ml_peek"):
+            cheat = run_models(prices, True)
+            wrong = prediction.evaluate(cheat.rose, cheat.probability[name])
+            st.error(f"Precision jumps from {_share(scores['precision'])} to "
+                     f"**{_share(wrong['precision'])}**. A result that good is a sign of a mistake, "
+                     "not of a good model.")
+        st.caption(f"Prices up to {result.data_until:%d %b %Y}.")

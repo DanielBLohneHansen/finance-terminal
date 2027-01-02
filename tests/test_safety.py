@@ -9,12 +9,9 @@ from terminal import local_ai
 from views.common import markdown_safe
 
 
-def test_tickers_are_checked_and_limited():
-    valid, rejected = safety.parse_tickers("eqnr.ol, BRK-B, ^GSPC, ../etc, <b>, EQNR.OL, A B")
-    assert valid == ["EQNR.OL", "BRK-B", "^GSPC"]
-    assert rejected == ["../ETC", "<B>", "A B"]
-    valid, rejected = safety.parse_tickers(",".join(f"T{i}" for i in range(25)))
-    assert len(valid) == safety.MAX_TICKERS and len(rejected) == 5
+def test_tickers_are_checked():
+    assert all(map(safety.valid_ticker, ["EQNR.OL", "BRK-B", "^GSPC", "BZ=F"]))
+    assert not any(map(safety.valid_ticker, ["../ETC", "<B>", "A B", "", "A" * 21, "eqnr.ol"]))
 
 
 @pytest.mark.parametrize("url", [

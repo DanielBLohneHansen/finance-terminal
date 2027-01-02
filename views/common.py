@@ -2,51 +2,51 @@
 
 from __future__ import annotations
 
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 import pandas as pd
 import streamlit as st
 
-from screener import demo, reports, signals, yahoo
+from screener import demo, reports, signals, store, yahoo
 from screener.credit import DISTRESS, GREY, SAFE, altman_z
 from screener.formatting import DASH, number
 from screener.models import Company
 from screener.reports import NewsItem, Report
-from screener.safety import MAX_TICKERS, parse_tickers
 from terminal import market, rates, sentiment
+
+from . import search
 
 DEMO, LIVE = "Demo (fictional companies)", "Real companies"
 ZONE_ICONS = {SAFE: "🟢", GREY: "🟡", DISTRESS: "🔴"}
 HOUR = 3600
+FRESH = 900  # seconds. Short, so that a source that was down is soon tried again
 DEFAULT_TICKER = {LIVE: "EQNR.OL", DEMO: "NFI.DEMO"}
 DEMO_INDEX = "INDEX"
 
-cached_search = st.cache_data(ttl=HOUR, max_entries=100, show_spinner=False)(yahoo.search)
-cached_company = st.cache_data(ttl=HOUR, max_entries=100, show_spinner="Loading financials …")(
+cached_company = st.cache_data(ttl=FRESH, max_entries=100, show_spinner="Loading financials …")(
     yahoo.load_company)
-cached_fx = st.cache_data(ttl=HOUR, max_entries=100, show_spinner=False)(yahoo.fx_rate)
-cached_prices = st.cache_data(ttl=HOUR, max_entries=100, show_spinner="Loading prices …")(
+cached_fx = st.cache_data(ttl=FRESH, max_entries=100, show_spinner=False)(yahoo.fx_rate)
+cached_prices = st.cache_data(ttl=FRESH, max_entries=100, show_spinner="Loading prices …")(
     yahoo.price_history)
-cached_volume = st.cache_data(ttl=HOUR, max_entries=50, show_spinner="Loading prices …")(
+cached_volume = st.cache_data(ttl=FRESH, max_entries=50, show_spinner="Loading prices …")(
     yahoo.price_and_volume)
-cached_news = st.cache_data(ttl=HOUR, max_entries=100, show_spinner="Reading news …")(reports.load_news)
+cached_news = st.cache_data(ttl=FRESH, max_entries=100, show_spinner="Reading news …")(reports.load_news)
 cached_report = st.cache_data(ttl=24 * HOUR, max_entries=20, show_spinner="Reading the report …")(
     reports.load_report)
-cached_curve = st.cache_data(ttl=6 * HOUR, max_entries=100, show_spinner="Loading yields …")(
+cached_curve = st.cache_data(ttl=HOUR, max_entries=100, show_spinner="Loading yields …")(
     rates.load_curve)
-cached_ten_year = st.cache_data(ttl=24 * HOUR, max_entries=100, show_spinner="Loading yields …")(
+cached_ten_year = st.cache_data(ttl=HOUR, max_entries=100, show_spinner="Loading yields …")(
     rates.load_ten_year)
-cached_finbert = st.cache_resource(show_spinner="Downloading FinBERT (first time only) …")(
-    sentiment.load_finbert)
 
 
-@st.cache_data(ttl=HOUR, max_entries=100, show_spinner="Loading prices …")
+@st.cache_data(ttl=FRESH, max_entries=100, show_spinner="Loading prices …")
 def _closes(symbols: tuple[str, ...]) -> pd.DataFrame:
     return yahoo.closes(list(symbols), "5y")
 
 
-@st.cache_data(ttl=HOUR, max_entries=100, show_spinner="Loading companies …")
+@st.cache_data(ttl=FRESH, max_entries=100, show_spinner="Loading companies …")
 def _fetch_many(tickers: tuple[str, ...]) -> dict[str, Company | str]:
     """Several companies at once. Errors come back as text, so one company does not stop the rest."""
     def attempt(ticker: str) -> Company | str:
@@ -59,7 +59,7 @@ def _fetch_many(tickers: tuple[str, ...]) -> dict[str, Company | str]:
         return dict(zip(tickers, pool.map(attempt, tickers)))
 
 
-@st.cache_data(ttl=HOUR, max_entries=100, show_spinner="Reading news …")
+@st.cache_data(ttl=FRESH, max_entries=100, show_spinner="Reading news …")
 def _news_many(companies: tuple[tuple[str, str], ...]) -> dict[str, list[NewsItem] | None]:
     def attempt(pair: tuple[str, str]) -> list[NewsItem] | None:
         try:
@@ -83,7 +83,29 @@ def today() -> date:
     return date.today() if is_live() else demo.TODAY
 
 
+def _shown(*names: str) -> None:
+    """Note what this page uses, so that `saved_notice` can tell if any of it is a saved copy."""
+    st.session_state.setdefault("shown", set()).update(names)
+
+
+def saved_notice() -> str:
+    """A line about saved copies on this page, or an empty string."""
+    days: dict = {}
+    for name in sorted(st.session_state.get("shown", ())):
+        if day := store.SAVED.get(name):
+            what = name.split("-", 1)[1]
+            shown = rates.COUNTRIES[what] if name.startswith(("curve-", "yield-")) else what
+            days.setdefault(day, []).append(search.name(shown))
+    parts = []
+    for day, names in sorted(days.items()):
+        names = list(dict.fromkeys(names))
+        more = f" and {len(names) - 3} more" if len(names) > 3 else ""
+        parts.append(f"{', '.join(names[:3])}{more} ({day:%d %b %Y})")
+    return "; ".join(parts)
+
+
 def load(ticker: str) -> Company:
+    _shown(f"company-{ticker}", f"prices-{ticker}")
     return cached_company(ticker) if is_live() else demo.COMPANIES[ticker]
 
 
@@ -93,6 +115,7 @@ def active() -> Company:
 
 
 def load_curve(country: str) -> rates.Curve:
+    _shown(f"curve-{country}")
     return cached_curve(country) if is_live() else rates.demo_curve(country)
 
 
@@ -104,6 +127,7 @@ def risk_free(currency: str, years: float = 10) -> tuple[float, str]:
         text = f"{rates.CURVES[country]}, {number(years)} years, {curve.source} {curve.day:%d %b %Y}"
         value = curve.at(years)
     else:
+        _shown(f"yield-{country}")
         series = cached_ten_year(country)
         text = f"{rates.MONTHLY[country]}, 10 years, OECD through FRED {series.index[-1]:%b %Y}"
         value = float(series.iloc[-1])
@@ -114,6 +138,7 @@ def risk_free(currency: str, years: float = 10) -> tuple[float, str]:
 
 def load_closes(symbols: list[str]) -> pd.DataFrame:
     """Adjusted closing prices, in each series' own currency."""
+    _shown(*(f"prices-{s}" for s in symbols))
     if is_live():
         return _closes(tuple(symbols))
     prices = demo.price_history(list(demo.COMPANIES))
@@ -122,6 +147,7 @@ def load_closes(symbols: list[str]) -> pd.DataFrame:
 
 
 def load_volume(ticker: str) -> pd.DataFrame:
+    _shown(f"prices-{ticker}")
     return cached_volume(ticker) if is_live() else demo.price_and_volume(ticker)
 
 
@@ -134,12 +160,55 @@ def symbol_name(symbol: str) -> str:
         return "Demo index"
     if not is_live() and symbol in demo.COMPANIES:
         return demo.COMPANIES[symbol].name
-    return market.INDICES.get(symbol, symbol)
+    return market.INDICES.get(symbol) or search.name(symbol)
 
 
-def read_sentiment(items: list[NewsItem]) -> list[sentiment.Reading]:
-    """The demo uses the word list, so it works without downloads."""
-    return sentiment.read(items, cached_finbert() if is_live() else None)
+def read_sentiment(items: list[NewsItem], wait: float = 2) -> list[sentiment.Reading]:
+    """The demo uses the word list, so it works without downloads.
+
+    The word list is also used when the model is not ready within `wait` seconds.
+    """
+    return sentiment.read(
+        items, (lambda titles: sentiment.finbert_scores(titles, wait)) if is_live() else None)
+
+
+@st.cache_data(ttl=FRESH, max_entries=100, show_spinner=False)
+def _start_fetching(ticker: str) -> None:
+    """Start everything the front page needs at once. The panels then wait for the same fetches."""
+    def company() -> None:
+        sector = yahoo.directory().get(ticker, ("", ""))[1]
+        if sector:  # known in advance, so the peers need not wait for the company
+            peers(sector)
+        found = yahoo.load_company(ticker)
+        if found.sector != sector:
+            peers(found.sector)
+
+    def peers(sector: str) -> None:
+        for peer in market.suggested_peers(ticker, sector):
+            start(lambda peer=peer: yahoo.load_company(peer))
+
+    def start(job) -> None:
+        def run() -> None:
+            try:
+                job()
+            except (ValueError, yahoo.DataError):  # the panel shows the message
+                pass
+        threading.Thread(target=run, daemon=True).start()
+
+    def news() -> None:
+        name = yahoo.directory().get(ticker, ("",))[0] or yahoo.load_company(ticker).name
+        sentiment.finbert_scores(
+            [n.title for n in reports.load_news(ticker, name) if not reports.is_norwegian(n.title)], 0)
+
+    yields = [lambda c=c: rates.load_curve(c) for c in rates.CURVES]
+    yields += [lambda c=c: rates.load_ten_year(c) for c in rates.MONTHLY]
+    for job in (company, news, *yields):
+        start(job)
+
+
+def start_fetching() -> None:
+    if is_live():
+        _start_fetching(st.session_state.ticker)
 
 
 def to_currency(company: Company, currency: str) -> Company:
@@ -149,12 +218,14 @@ def to_currency(company: Company, currency: str) -> Company:
 
 
 def load_many(tickers: list[str]) -> dict[str, Company | str]:
+    _shown(*(f"{kind}-{t}" for t in tickers for kind in ("company", "prices")))
     if is_live():
         return _fetch_many(tuple(tickers))
     return {t: demo.COMPANIES[t] for t in tickers}
 
 
 def load_news(company: Company) -> list[NewsItem]:
+    _shown(f"news-{company.ticker}")
     if is_live():
         return cached_news(company.ticker, company.name)
     return demo.news(company.ticker)
@@ -172,37 +243,20 @@ def load_report(company: Company, annual: bool) -> Report | None:
     return None if annual else demo.report(company.ticker)
 
 
-def pick_company(label: str, key: str, live_default: str, demo_default: str) -> str | None:
-    """Search field and list of matches. Returns the ticker."""
-    if not is_live():
-        options = dict(demo.search(""))
-        return st.selectbox(label, options, index=list(options).index(demo_default),
-                            format_func=options.get, key=f"{key}_demo")
-    query = st.text_input(f"{label}: search by name or ticker", live_default, key=f"{key}_query",
-                          max_chars=80)
-    hits = dict(cached_search(query))
-    if not hits:
-        st.info("No matches. Try another name, or a ticker with its exchange suffix, such as EQNR.OL.")
-        return None
-    return st.selectbox("Matches", hits, format_func=lambda t: f"{hits[t]} ({t})",
-                        key=f"{key}_live", label_visibility="collapsed")
+def pick_company(label: str, key: str, live_default: str, demo_default: str) -> str:
+    """Search field with suggestions. Returns the ticker."""
+    if is_live():
+        return search.pick_one(label, f"{key}_live", live_default)
+    options = dict(demo.search(""))
+    return st.selectbox(label, options, index=list(options).index(demo_default),
+                        format_func=options.get, key=f"{key}_demo")
 
 
-def typed_tickers(text: str) -> list[str]:
-    valid, rejected = parse_tickers(text)
-    if rejected:
-        st.warning(f"Left out, not valid tickers or more than {MAX_TICKERS}: "
-                   + markdown_safe(", ".join(rejected)))
-    return valid
-
-
-def pick_tickers(label: str, key: str, live_default: str, demo_default: list[str]) -> list[str]:
-    if not is_live():
-        names = dict(demo.search(""))
-        return st.multiselect(label, names, demo_default, format_func=names.get, key=key)
-    raw = st.text_input(f"{label} (tickers, separated by commas)", live_default, key=f"{key}_live",
-                        max_chars=300)
-    return typed_tickers(raw)
+def pick_tickers(label: str, key: str, live_default: list[str], demo_default: list[str]) -> list[str]:
+    if is_live():
+        return search.pick_many(st, label, f"{key}_live", live_default)
+    names = dict(demo.search(""))
+    return st.multiselect(label, names, demo_default, format_func=names.get, key=key)
 
 
 def attempt(calculate):
@@ -218,14 +272,17 @@ def z_label(company: Company, model: str = 'Z"') -> str:
     return DASH if z is None else f"{ZONE_ICONS[z.zone]} {number(z.score, 2)} {z.zone}"
 
 
-def metrics(items: list[tuple[str, str]], per_row: int = 4) -> None:
+def metrics(items: list[tuple[str, str]], per_row: int = 8) -> None:
+    """Key figures side by side. On narrow screens they wrap."""
     for start in range(0, len(items), per_row):
-        for column, (label, value) in zip(st.columns(per_row), items[start:start + per_row]):
-            column.metric(label, value)
+        with st.container(horizontal=True, key=f"metrics_{items[start][0]}"):
+            for label, value in items[start:start + per_row]:
+                st.metric(label, value, width="stretch")
 
 
-def chart(container, figure) -> None:
-    container.plotly_chart(figure, theme=None, config={"displayModeBar": False})
+def chart(container, figure, height: str = "content") -> None:
+    """With height "stretch" the chart fills what is left of the panel."""
+    container.plotly_chart(figure, theme=None, height=height, config={"displayModeBar": False})
 
 
 def percent_input(container, label: str, default: float, key: str, low: float = 0.0,

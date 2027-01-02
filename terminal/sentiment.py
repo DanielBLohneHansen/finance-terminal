@@ -1,18 +1,21 @@
 """News sentiment, free and on your own machine.
 
 FinBERT is an open language model trained on financial news. It is downloaded once and then runs
-offline without a key. It only knows English, so Norwegian stories are read with a word list.
+offline without a key. The model needs 200 MB of memory, so it is only held while it reads. It only knows English, so Norwegian stories are read with a word list.
 The word list is also used when the model is not available.
 """
 
 from __future__ import annotations
 
+import ctypes
+import gc
 import json
 import re
+import threading
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
-from functools import lru_cache
 
 import numpy as np
 
@@ -24,6 +27,8 @@ REVISION = "8f269abebfdd9009d7d9b5e96af7e5c6bfe50b20"  # pinned, so the model do
 HALF_LIFE_DAYS = 30
 NEUTRAL = 0.15
 BATCH = 16
+RETRY = 300        # seconds before the model is tried again after a failure
+MAX_KNOWN = 5000  # headlines
 FINBERT, WORDS = "FinBERT", "Word list"
 
 POSITIVE = re.compile(
@@ -77,8 +82,11 @@ class FinBert:
         tokenizer.truncation = Truncation(max_length=128)
         tokenizer.padding = None  # padded here, so all rows in a batch have the same length
         self.tokenizer = tokenizer.compile()
+        options = onnxruntime.SessionOptions()
+        options.enable_cpu_mem_arena = False  # gives the memory back when the model is done
+        options.intra_op_num_threads = 2
         self.session = onnxruntime.InferenceSession(
-            fetch("onnx/model_quantized.onnx"), providers=["CPUExecutionProvider"])
+            fetch("onnx/model_quantized.onnx"), options, providers=["CPUExecutionProvider"])
         with open(fetch("config.json"), encoding="utf-8") as file:
             labels = {name.lower(): int(i) for i, name in json.load(file)["id2label"].items()}
         self.positive, self.negative = labels["positive"], labels["negative"]
@@ -104,20 +112,51 @@ class FinBert:
         return [float(v) for v in odds[:, self.positive] - odds[:, self.negative]]
 
 
-@lru_cache(maxsize=1)
-def load_finbert() -> FinBert | None:
-    """The model, or None when it cannot be downloaded or run."""
+_known: dict[str, float] = {}  # headline -> score
+_failed_at: float | None = None
+_one_reader = threading.Lock()
+
+
+def _free_memory() -> None:
+    gc.collect()
     try:
-        return FinBert()
-    except Exception:  # network, disk and missing packages give many different errors
-        return None
+        ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):  # only needed, and only found, on Linux
+        pass
 
 
-def read(items: list[NewsItem], model: Callable[[list[str]], list[float]] | None) -> list[Reading]:
+def _read_with_finbert(titles: list[str]) -> None:
+    global _failed_at
+    with _one_reader:  # two models in memory would be one too many
+        new = [t for t in titles if t not in _known]
+        if not new or (_failed_at is not None and time.monotonic() - _failed_at < RETRY):
+            return
+        try:
+            scores = FinBert()(new)
+        except Exception:  # network, disk and missing packages give many different errors
+            _failed_at = time.monotonic()
+            return
+        finally:
+            _free_memory()
+        if len(_known) > MAX_KNOWN:
+            _known.clear()
+        _known.update(zip(new, scores))
+
+
+def finbert_scores(titles: list[str], wait: float) -> dict[str, float]:
+    """Scores that are ready within `wait` seconds. The reading goes on in the background."""
+    if any(t not in _known for t in titles):
+        reader = threading.Thread(target=_read_with_finbert, args=(titles,), daemon=True)
+        reader.start()
+        reader.join(wait)
+    return {t: _known[t] for t in titles if t in _known}
+
+
+def read(items: list[NewsItem], scorer: Callable[[list[str]], dict[str, float]] | None) -> list[Reading]:
     """The sentiment of each story, in the same order."""
-    english = [n for n in items if model and not is_norwegian(n.title)]
-    scores = dict(zip(map(id, english), model([n.title for n in english]))) if english else {}
-    return [Reading(n, scores[id(n)], FINBERT) if id(n) in scores
+    english = [n.title for n in items if not is_norwegian(n.title)]
+    scores = scorer(english) if scorer and english else {}
+    return [Reading(n, scores[n.title], FINBERT) if n.title in scores
             else Reading(n, word_score(n), WORDS) for n in items]
 
 

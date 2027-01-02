@@ -6,6 +6,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
+from .decision import METHODS, Learner
 from .metrics import realized_metrics
 from .optimize import STRATEGIES, TRADING_DAYS, estimate, optimize
 
@@ -45,15 +46,19 @@ def walk_forward(
     strategies: tuple[str, ...] = STRATEGIES,
     return_model: str = "momentum",
     risk_model: str = "ewma",
+    learner: Learner | None = None,
 ) -> Backtest:
     """Test strategies on data they have not seen, after trading costs.
 
     Every `rebalance` days the weights are re-estimated from the previous
     `lookback` days. Between rebalances the weights drift with the market.
     `cost_bps` is charged on each unit of value bought or sold.
+    The methods that learn, see decision.py, use all the history before each date.
     """
     if len(returns) <= lookback:
         raise ValueError(f"The backtest needs more than {lookback} days of returns.")
+    if learner is None and set(strategies) & set(METHODS):
+        learner = Learner(returns, max_weight)
     current = {s: pd.Series(0.0, index=returns.columns) for s in strategies}
     chunks, turnover, spread = [], {}, {}
     for start in range(lookback, len(returns), rebalance):
@@ -63,7 +68,8 @@ def walk_forward(
         block, turnover[date], spread[date] = {}, {}, {}
         for s in strategies:
             try:
-                target = optimize(est, s, rf, max_weight)
+                target = (learner.weights(start, s) if s in METHODS
+                          else optimize(est, s, rf, max_weight))
             except ValueError:
                 if s != "max_sharpe":
                     raise

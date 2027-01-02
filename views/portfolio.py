@@ -10,7 +10,7 @@ from screener.signals import pending_deal, scan_news
 from screener.yahoo import DataError
 from terminal import sentiment
 
-from . import holdings, multiples, optimise
+from . import holdings, learning, multiples, optimise
 from .common import (
     cached_prices, chart, go_to, is_live, load_many, load_news_many, pick_tickers, read_sentiment,
     today, z_label,
@@ -25,7 +25,7 @@ def history(tickers: list[str], period: str) -> pd.DataFrame:
 
 def portfolio_fields() -> dict[str, float] | None:
     """Fields for stocks, weights and value."""
-    left, right = st.columns([3, 1])
+    left, middle, right = st.columns([6, 1.5, 2], vertical_alignment="bottom")
     with left:
         tickers = pick_tickers("Stocks in the portfolio", "portfolio", holdings.LIVE_DEFAULT,
                                holdings.DEMO_DEFAULT)
@@ -34,17 +34,18 @@ def portfolio_fields() -> dict[str, float] | None:
     if not tickers:
         st.info("Choose at least one stock.")
         return None
-    columns = st.columns(min(len(tickers), 6))
+    with middle.popover("Weights", width="stretch"):
+        columns = st.columns(2)
     for i, t in enumerate(tickers):
         st.session_state.setdefault(holdings.weight_key(t), round(100 / len(tickers), 1))
-        columns[i % len(columns)].number_input(f"{holdings.name(t)} (%)", 0.0, 100.0, step=5.0,
-                                               key=holdings.weight_key(t), format="%g")
+        columns[i % 2].number_input(f"{holdings.name(t)} (%)", 0.0, 100.0, step=5.0,
+                                    key=holdings.weight_key(t), format="%g")
     held = holdings.weights()
     if not held:
         st.error("At least one weight must be above zero.")
         return None
     if abs(sum(st.session_state[holdings.weight_key(t)] for t in tickers) - 100) > 0.5:
-        st.caption("The weights are scaled to 100%.")
+        columns[0].caption("The weights are scaled to 100%.")
     return held
 
 
@@ -71,7 +72,7 @@ def _companies(held: dict[str, float]) -> None:
     if scored:
         covered = sum(w for w, _ in scored)
         st.metric("Total score for the portfolio", f"{sum(w * s for w, s in scored) / covered:.0f} of 100")
-    st.dataframe(pd.DataFrame(rows), hide_index=True)
+    st.dataframe(pd.DataFrame(rows), hide_index=True, row_height=28)
     st.caption("The total score is the average of the companies, weighted as the portfolio. An alert means "
                "that the company may be part of a deal. Run the numbers in MA.")
     with st.container(horizontal=True):
@@ -89,11 +90,13 @@ def render() -> None:
     held = portfolio_fields()
     if held is None:
         return
-    view = st.segmented_control("Show", ["Optimization", "Risk", "Companies"], default="Optimization",
+    view = st.segmented_control("Show", ["Optimization", "SPO", "Risk", "Companies"], default="Optimization",
                                 key="portfolio_view", label_visibility="collapsed") or "Optimization"
     try:
         if view == "Optimization":
             optimise.render(held, history(list(held), "10y"))
+        elif view == "SPO":
+            learning.render(held, history(list(held), "10y"))
         elif view == "Risk":
             _risk(held)
         else:
@@ -128,17 +131,18 @@ def _risk(held: dict[str, float]) -> None:
     st.write(f"**With {percent(confidence, 0)} probability the portfolio loses no more than "
              f"{number(simulation.risk.var * value)} over {horizon} trading days** "
              "(Monte Carlo).")
-    st.dataframe(pd.DataFrame(
+    loss, paths, origin = st.tabs(["Value at risk", "Simulation", "Sources and backtest"])
+    loss.dataframe(pd.DataFrame(
         [(name, percent(e.var), number(e.var * value), percent(e.es), number(e.es * value))
          for name, e in estimates.items()],
         columns=["Method", "VaR", "VaR (amount)", "Expected Shortfall", "ES (amount)"]),
-        hide_index=True)
-    st.caption("EWMA puts most weight on recent weeks. If it is higher than the others, the "
+        hide_index=True, row_height=28)
+    loss.caption("EWMA puts most weight on recent weeks. If it is higher than the others, the "
                "market has recently become rougher. The largest peak-to-trough fall in the last three "
                f"years is {percent(risk.max_drawdown(portfolio))}."
                + (" Prices in other currencies are converted to NOK." if is_live() else ""))
 
-    left, right = st.columns(2)
+    left, right = paths.columns(2)
     left.markdown("**Simulated outcomes** (10,000 paths)")
     chart(left, charts.loss_histogram(
         simulation.terminal_returns, simulation.risk.var, simulation.risk.es, confidence))
@@ -146,7 +150,7 @@ def _risk(held: dict[str, float]) -> None:
         right.markdown("**Portfolio value over time**")
         chart(right, charts.fan_chart(simulation.paths))
 
-    left, right = st.columns(2)
+    left, right = origin.columns(2)
     left.markdown("**Where does the risk come from?**")
     chart(left, charts.weight_vs_risk(
         pd.Series(weights, index=returns.columns).rename(names),

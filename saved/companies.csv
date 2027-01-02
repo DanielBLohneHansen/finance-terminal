@@ -1,0 +1,513 @@
+ticker,name,sector
+5PG.OL,5th Planet Games A/S,Communication Services
+AAL.L,Anglo American plc,Basic Materials
+AAPL,Apple Inc.,Technology
+AASB.OL,Aasen Sparebank,Financial Services
+ABB.ST,ABB Ltd,Industrials
+ABBV,AbbVie Inc.,Healthcare
+ABG.OL,ABG Sundal Collier Holding ASA,Financial Services
+ABNB,"Airbnb, Inc.",Consumer Cyclical
+ABS.OL,Arctic Bioscience AS,Healthcare
+ABT,Abbott Laboratories,Healthcare
+ABTEC.OL,Aqua Bio Technology ASA,Healthcare
+ACA.PA,Crédit Agricole S.A.,Financial Services
+ACED.OL,Ace Digital AS,Financial Services
+ACR.OL,Axactor ASA,Financial Services
+AD.AS,Koninklijke Ahold Delhaize N.V.,Consumer Defensive
+ADBE,Adobe Inc.,Technology
+ADS.DE,adidas AG,Consumer Cyclical
+ADS.OL,ADS Maritime Holding Plc,Industrials
+ADYEN.AS,Adyen N.V.,Technology
+AEP,"American Electric Power Company, Inc.",Utilities
+AFG.OL,AF Gruppen ASA,Industrials
+AFISH.OL,Arctic Fish Holding AS,Consumer Defensive
+AFK.OL,Arendals Fossekompani ASA,Industrials
+AGLX.OL,Agilyx ASA,Industrials
+AHTS.OL,AHTS Group Ltd.,Industrials
+AI.PA,L'Air Liquide S.A.,Basic Materials
+AIG,"American International Group, Inc.",Financial Services
+AIR.PA,Airbus SE,Industrials
+AIX.OL,Ayfie International AS,Technology
+AJAXR.OL,Ajax Resources Plc,Basic Materials
+AKAST.OL,Akastor ASA,Energy
+AKER.OL,Aker ASA,Industrials
+AKOBO.OL,Akobo Minerals AB (publ),Basic Materials
+AKRBP.OL,Aker BP ASA,Energy
+AKSO.OL,Aker Solutions ASA,Energy
+ALNG.OL,ALNG ASA,Energy
+ALV.DE,Allianz SE,Financial Services
+AMD,"Advanced Micro Devices, Inc.",Technology
+AMGN,Amgen Inc.,Healthcare
+AMT,American Tower Corporation,Real Estate
+AMZN,"Amazon.com, Inc.",Consumer Cyclical
+ANDF.OL,Andfjord Salmon Group AS,Consumer Defensive
+APO,"Apollo Global Management, Inc.",Financial Services
+APR.OL,Appear ASA,Technology
+AQUA.OL,Aqualis ASA,Industrials
+ARCH.OL,Archer Limited,Energy
+ARM,Arm Holdings plc,Technology
+ARR.OL,Arribatec Group ASA,Technology
+ASML,ASML Holding N.V.,Technology
+ASML.AS,ASML Holding N.V.,Technology
+ASSA-B.ST,ASSA ABLOY AB (publ),Industrials
+ATCO-A.ST,Atlas Copco AB (publ),Industrials
+ATEA.OL,Atea ASA,Technology
+AURG.OL,Aurskog Sparebank,Financial Services
+AUSS.OL,Austevoll Seafood ASA,Consumer Defensive
+AUTO.OL,AutoStore Holdings Ltd.,Industrials
+AVGO,Broadcom Inc.,Technology
+AXP,American Express Company,Financial Services
+AZN.L,AstraZeneca PLC,Healthcare
+AZN.ST,AstraZeneca PLC,Healthcare
+AZT.OL,ArcticZymes Technologies ASA,Healthcare
+B2I.OL,B2 Impact ASA,Financial Services
+BA,The Boeing Company,Industrials
+BA.L,BAE Systems plc,Industrials
+BABA,Alibaba Group Holding Limited,Consumer Cyclical
+BAC,Bank of America Corporation,Financial Services
+BAKKA.OL,P/F Bakkafrost,Consumer Defensive
+BALT.OL,Baltic Sea Properties AS,Real Estate
+BARC.L,Barclays PLC,Financial Services
+BARRA.OL,Barramundi Group Ltd.,Consumer Defensive
+BAS.DE,BASF SE,Basic Materials
+BATS.L,British American Tobacco p.l.c.,Consumer Defensive
+BAYN.DE,Bayer Aktiengesellschaft,Healthcare
+BBVA.MC,"Banco Bilbao Vizcaya Argentaria, S.A.",Financial Services
+BCS.OL,Bergen Carbon Solutions AS,Basic Materials
+BEWI.OL,BEWI ASA,Consumer Cyclical
+BIEN.OL,Bien Sparebank ASA,Financial Services
+BINT.OL,Bevest ASA,Financial Services
+BKNG,Booking Holdings Inc.,Consumer Cyclical
+BLK,"BlackRock, Inc.",Financial Services
+BMA.OL,Byggma ASA,Industrials
+BMW.DE,Bayerische Motoren Werke Aktiengesellschaft,Consumer Cyclical
+BNOR.OL,BlueNord ASA,Energy
+BNP.PA,BNP Paribas SA,Financial Services
+BOHUS.OL,Bohus ASA,Consumer Cyclical
+BOL.ST,Boliden AB (publ),Basic Materials
+BONHR.OL,Bonheur ASA,Industrials
+BOR.OL,Borgestad ASA,Basic Materials
+BORR.OL,Borr Drilling Limited,Energy
+BOUV.OL,Bouvet ASA,Technology
+BP.L,BP p.l.c.,Energy
+BRG.OL,Borregaard ASA,Basic Materials
+BRK-B,Berkshire Hathaway Inc.,Financial Services
+BWE.OL,BW Energy Limited,Energy
+BWLPG.OL,BW LPG Limited,Energy
+BWO.OL,BW Offshore Limited,Energy
+BX,Blackstone Inc.,Financial Services
+C,Citigroup Inc.,Financial Services
+CAMBI.OL,Cambi ASA,Industrials
+CAPSL.OL,Capsol Technologies ASA,Industrials
+CAPT.OL,Capital Tankers Corp.,Industrials
+CARL-B.CO,Carlsberg A/S,Consumer Defensive
+CAT,Caterpillar Inc.,Industrials
+CAVEN.OL,Cavendish Hydrogen ASA,Utilities
+CBK.DE,Commerzbank AG,Financial Services
+CDLR.OL,Cadeler plc,Industrials
+CL,Colgate-Palmolive Company,Consumer Defensive
+CLOUD.OL,Cloudberry Clean Energy ASA,Utilities
+CMBTO.OL,Cmb.Tech NV,Energy
+CMCSA,Comcast Corporation,Communication Services
+CODE.OL,CodeLab Capital AS,Healthcare
+COF,Capital One Financial Corporation,Financial Services
+COIN,"Coinbase Global, Inc.",Financial Services
+COLO-B.CO,Coloplast A/S,Healthcare
+CONTX.OL,ContextVision AB (publ),Healthcare
+COP,ConocoPhillips,Energy
+COSH.OL,Constellation Oil Services Holding S.A.,Energy
+COST,Costco Wholesale Corporation,Consumer Defensive
+CRM,"Salesforce, Inc.",Technology
+CRNA.OL,Circio Holding ASA,Healthcare
+CRWD,"CrowdStrike Holdings, Inc.",Technology
+CS.PA,AXA SA,Financial Services
+CSCO,"Cisco Systems, Inc.",Technology
+CTUS.OL,Cetus Maritime Holdings Limited,Industrials
+CVS,CVS Health Corporation,Healthcare
+CVX,Chevron Corporation,Energy
+CYVIZ.OL,Cyviz AS,Technology
+DAL,"Delta Air Lines, Inc.",Industrials
+DANSKE.CO,Danske Bank A/S,Financial Services
+DBK.DE,Deutsche Bank Aktiengesellschaft,Financial Services
+DDRIL.OL,Dolphin Drilling AS,Energy
+DE,Deere & Company,Industrials
+DELIA.OL,Dellia Group ASA,Consumer Defensive
+DELL,Dell Technologies Inc.,Technology
+DFENS.OL,Fjord Defence Group ASA,Industrials
+DGE.L,Diageo plc,Consumer Defensive
+DIS,The Walt Disney Company,Communication Services
+DNB.OL,DNB Bank ASA,Financial Services
+DNO.OL,DNO ASA,Energy
+DOFG.OL,DOF Group ASA,Industrials
+DSRT.OL,Desert Control AS,Basic Materials
+DSV.CO,DSV A/S,Industrials
+DTE.DE,Deutsche Telekom AG,Communication Services
+DUK,Duke Energy Corporation,Utilities
+DVD.OL,3030 DVD AS,Financial Services
+EAM.OL,EAM Solar AS,Utilities
+EIOF.OL,Eidesvik Offshore ASA,Energy
+ELABS.OL,Elliptic Laboratories ASA,Technology
+ELK.OL,Elkem ASA,Basic Materials
+ELO.OL,Elopak ASA,Consumer Cyclical
+ELUX-B.ST,AB Electrolux (publ),Consumer Cyclical
+EMBRAC-B.ST,Embracer Group AB (publ),Communication Services
+ENDUR.OL,Endúr ASA,Industrials
+ENEL.MI,Enel SpA,Utilities
+ENERG.OL,Energeia AS,Technology
+ENH.OL,SED Energy Holdings Plc,Energy
+ENI.MI,Eni S.p.A.,Energy
+ENSU.OL,Ensurge Micropower ASA,Technology
+ENTRA.OL,Entra ASA,Real Estate
+ENVIP.OL,Envipco Holding N.V.,Industrials
+EOG,"EOG Resources, Inc.",Energy
+EPR.OL,Europris ASA,Consumer Defensive
+EQIX,"Equinix, Inc.",Real Estate
+EQNR.OL,Equinor ASA,Energy
+EQT.ST,EQT AB (publ),Financial Services
+EQVA.OL,Eqva ASA,Utilities
+ERIC-B.ST,Telefonaktiebolaget LM Ericsson (publ),Technology
+ESSITY-B.ST,Essity AB (publ),Consumer Defensive
+EVO.ST,Evolution AB (publ),Consumer Cyclical
+F,Ford Motor Company,Consumer Cyclical
+FCX,Freeport-McMoRan Inc.,Basic Materials
+FDX,FedEx Corporation,Industrials
+FFSB.OL,Flekkefjord Sparebank,Financial Services
+FORTUM.HE,Fortum Oyj,Utilities
+FRO.OL,Frontline plc,Energy
+GE,GE Aerospace,Industrials
+GEM.OL,Green Minerals AS,Basic Materials
+GENO.OL,General Oceans ASA,Technology
+GENT.OL,Gentian Diagnostics ASA,Healthcare
+GEOS.OL,Golden Energy Offshore Services ASA,Industrials
+GIGA.OL,Gigante Salmon AS,Consumer Defensive
+GILD,"Gilead Sciences, Inc.",Healthcare
+GJF.OL,Gjensidige Forsikring ASA,Financial Services
+GKP.OL,Gulf Keystone Petroleum Limited,Energy
+GLE.PA,Société Générale Société anonyme,Financial Services
+GLEN.L,Glencore plc,Basic Materials
+GM,General Motors Company,Consumer Cyclical
+GMAB.CO,Genmab A/S,Healthcare
+GOD.OL,Goodtech ASA,Industrials
+GOLDR.OL,Gold Road International p.l.c.,Basic Materials
+GOOGL,Alphabet Inc.,Communication Services
+GRONG.OL,Grong Sparebank,Financial Services
+GS,"The Goldman Sachs Group, Inc.",Financial Services
+GSF.OL,Grieg Seafood ASA,Consumer Defensive
+GSK.L,GSK plc,Healthcare
+GYL.OL,Gyldendal ASA,Communication Services
+HAFNI.OL,Hafnia Limited,Industrials
+HAUTO.OL,Höegh Autoliners ASA,Industrials
+HAV.OL,HAV Group ASA,Industrials
+HAVI.OL,Havila Shipping ASA,Industrials
+HBC.OL,Hofseth BioCare ASA,Consumer Defensive
+HD,"The Home Depot, Inc.",Consumer Cyclical
+HDLY.OL,Huddly AS,Technology
+HEDER.OL,Heder Bank ASA,Financial Services
+HEIA.AS,Heineken N.V.,Consumer Defensive
+HELG.OL,SpareBank 1 Helgeland,Financial Services
+HERMA.OL,Hermana Holding ASA,Financial Services
+HEX.OL,Hexagon Composites ASA,Consumer Cyclical
+HEXA-B.ST,Hexagon AB (publ),Technology
+HGSB.OL,Haugesund Sparebank,Financial Services
+HKY.OL,Havila Kystruten AS,Consumer Cyclical
+HM-B.ST,H & M Hennes & Mauritz AB (publ),Consumer Cyclical
+HON,Honeywell International Inc.,Industrials
+HOOD,"Robinhood Markets, Inc.",Financial Services
+HPUR.OL,Hexagon Purus ASA,Industrials
+HSBA.L,HSBC Holdings plc,Financial Services
+HSHP.OL,Himalaya Shipping Ltd.,Industrials
+HSPG.OL,Høland og Setskog Sparebank,Financial Services
+HUDL.OL,Huddlestock Fintech AS,Technology
+HUNT.OL,Hunter Group ASA,Energy
+IBE.MC,"Iberdrola, S.A.",Utilities
+IBM,International Business Machines Corporation,Technology
+IDEX.OL,IDEX Biometrics ASA,Technology
+IFX.DE,Infineon Technologies AG,Technology
+INDCT.OL,Induct AS,Healthcare
+INGA.AS,ING Groep N.V.,Financial Services
+INIFY.OL,Inify Laboratories AB (publ),Healthcare
+ININ.OL,Inin Group AS,Industrials
+INSTA.OL,Instabank ASA,Financial Services
+INTC,Intel Corporation,Technology
+INTU,Intuit Inc.,Technology
+INVE-B.ST,Investor AB (publ),Financial Services
+IOX.OL,Interoil Exploration and Production ASA,Energy
+ISLAX.OL,Icelandic Salmon AS,Consumer Defensive
+ISP.MI,Intesa Sanpaolo S.p.A.,Financial Services
+ITERA.OL,Itera ASA,Technology
+ITX.MC,"Industria de Diseño Textil, S.A.",Consumer Cyclical
+IWS.OL,Integrated Wind Solutions ASA,Industrials
+JAREN.OL,Jæren Sparebank,Financial Services
+JIN.OL,Jinhui Shipping and Transportation Limited,Industrials
+JNJ,Johnson & Johnson,Healthcare
+JPM,JPMorgan Chase & Co.,Financial Services
+KCC.OL,Klaveness Combination Carriers ASA,Industrials
+KER.PA,Kering SA,Consumer Cyclical
+KID.OL,Kid ASA,Consumer Cyclical
+KING.OL,The Kingfish Company N.V.,Consumer Defensive
+KIT.OL,Kitron ASA,Technology
+KKR,KKR & Co. Inc.,Financial Services
+KLDVK.OL,Kaldvik AS,Consumer Defensive
+KMAR.OL,Kongsberg Maritime ASA,Industrials
+KNEBV.HE,KONE Oyj,Industrials
+KO,The Coca-Cola Company,Consumer Defensive
+KOA.OL,Kongsberg Automotive ASA,Consumer Cyclical
+KOG.OL,Kongsberg Gruppen ASA,Industrials
+KOMPL.OL,Komplett ASA,Consumer Cyclical
+KRAB.OL,Kraft Bank ASA,Financial Services
+LIFE.OL,Lifecare ASA,Healthcare
+LIN,Linde plc,Basic Materials
+LINK.OL,LINK Mobility Group Holding ASA,Communication Services
+LLOY.L,Lloyds Banking Group plc,Financial Services
+LLY,Eli Lilly and Company,Healthcare
+LMT,Lockheed Martin Corporation,Industrials
+LOKO.OL,Lokotech Group AS,Technology
+LOW,"Lowe's Companies, Inc.",Consumer Cyclical
+LSG.OL,Lerøy Seafood Group ASA,Consumer Defensive
+LUMI.OL,Lumi Education Group AS,Consumer Defensive
+LYTIX.OL,Lytix Biopharma ASA,Healthcare
+MA,Mastercard Incorporated,Financial Services
+MAERSK-B.CO,A.P. Møller - Mærsk A/S,Industrials
+MAR,"Marriott International, Inc.",Consumer Cyclical
+MAS.OL,Måsøval AS,Consumer Defensive
+MBG.DE,Mercedes-Benz Group AG,Consumer Cyclical
+MC.PA,"LVMH Moët Hennessy - Louis Vuitton, Société Européenne",Consumer Cyclical
+MCD,McDonald's Corporation,Consumer Cyclical
+MDATA.OL,Magnora Data Center ASA,Real Estate
+MDLZ,"Mondelez International, Inc.",Consumer Defensive
+MEDI.OL,Medistim ASA,Healthcare
+MELG.OL,Melhus Sparebank,Financial Services
+META,"Meta Platforms, Inc.",Communication Services
+MGN.OL,Magnora ASA,Utilities
+MING.OL,SpareBank 1 SMN,Financial Services
+MMM,3M Company,Industrials
+MO,"Altria Group, Inc.",Consumer Defensive
+MORG.OL,Sparebanken Møre,Financial Services
+MORLD.OL,Moreld ASA,Energy
+MOWI.OL,Mowi ASA,Consumer Defensive
+MPCC.OL,MPC Container Ships ASA,Industrials
+MPCES.OL,MPC Energy Solutions N.V.,Utilities
+MRK,"Merck & Co., Inc.",Healthcare
+MRNA,"Moderna, Inc.",Healthcare
+MS,Morgan Stanley,Financial Services
+MSFT,Microsoft Corporation,Technology
+MSTR,Strategy Inc,Technology
+MU,"Micron Technology, Inc.",Technology
+MULTI.OL,Multiconsult ASA,Industrials
+MUV2.DE,Münchener Rückversicherungs-Gesellschaft Aktiengesellschaft in München,Financial Services
+MVW.OL,M Vest Water AS,Industrials
+NAPA.OL,Napatech A/S,Technology
+NAS.OL,Norwegian Air Shuttle ASA,Industrials
+NAVA.OL,Navamedic ASA,Healthcare
+NBX.OL,Norwegian Block Exchange AS,Financial Services
+NCOD.OL,Norcod AS,Consumer Defensive
+NDA-FI.HE,Nordea Bank Abp,Financial Services
+NDA-SE.ST,Nordea Bank Abp,Financial Services
+NEE,"NextEra Energy, Inc.",Utilities
+NEL.OL,Nel ASA,Industrials
+NEM,Newmont Corporation,Basic Materials
+NESN.SW,Nestlé S.A.,Consumer Defensive
+NESTE.HE,Neste Oyj,Energy
+NFLX,"Netflix, Inc.",Communication Services
+NGS.OL,Nord Gas Solutions ASA,Industrials
+NHY.OL,Norsk Hydro ASA,Basic Materials
+NISB.OL,Nidaros Sparebank,Financial Services
+NKE,"NIKE, Inc.",Consumer Cyclical
+NKR.OL,Nekkar ASA,Industrials
+NOAP.OL,Nordic Aqua Partners A/S,Consumer Defensive
+NOD.OL,Nordic Semiconductor ASA,Technology
+NOFIN.OL,Nordic Financials ASA,Financial Services
+NOHAL.OL,Nordic Halibut AS,Consumer Defensive
+NOKIA.HE,Nokia Oyj,Technology
+NOL.OL,Northern Ocean Ltd.,Energy
+NOM.OL,Nordic Mining ASA,Basic Materials
+NONG.OL,SpareBank 1 Nord-Norge,Financial Services
+NORAM.OL,NorAm Drilling AS,Energy
+NORBT.OL,Norbit ASA,Technology
+NORCO.OL,Norconsult ASA,Industrials
+NORDH.OL,Nordhealth AS,Healthcare
+NORTH.OL,North Energy ASA,Financial Services
+NOSN.OL,NOS Nova AS,Industrials
+NOVN.SW,Novartis AG,Healthcare
+NOVO-B.CO,Novo Nordisk A/S,Healthcare
+NOW,"ServiceNow, Inc.",Technology
+NRC.OL,NRC Group ASA,Industrials
+NSKOG.OL,Norske Skog ASA,Basic Materials
+NTG.OL,Nordic Technology Group AS,Technology
+NTI.OL,Norsk Titanium AS,Industrials
+NUE,Nucor Corporation,Basic Materials
+NVDA,NVIDIA Corporation,Technology
+NYKD.OL,Nykode Therapeutics AS,Healthcare
+OBSRV.OL,Observe Medical ASA,Healthcare
+OCEAN.OL,Ocean GeoLoop AS,Industrials
+ODF.OL,Odfjell SE,Industrials
+ODL.OL,Odfjell Drilling Ltd.,Energy
+OET.OL,Okeanis Eco Tankers Corp.,Industrials
+OKEA.OL,OKEA ASA,Energy
+OMC.OL,OMC Tankers Ltd.,Energy
+OMDA.OL,Omda AS,Healthcare
+ONCIN.OL,Oncoinvent ASA,Healthcare
+OR.PA,L'Oréal S.A.,Consumer Defensive
+ORCL,Oracle Corporation,Technology
+ORK.OL,Orkla ASA,Consumer Defensive
+ORSTED.CO,Ørsted A/S,Utilities
+OSUN.OL,Ocean Sun AS,Utilities
+OTEC.OL,Otello Corporation ASA,Communication Services
+OTL.OL,Odfjell Technology Ltd.,Energy
+OTOVO.OL,Otovo ASA,Technology
+OUTLT.OL,Outlet Group Holding ASA,Consumer Cyclical
+OXY,Occidental Petroleum Corporation,Energy
+PANW,"Palo Alto Networks, Inc.",Technology
+PARB.OL,Pareto Bank ASA,Financial Services
+PEN.OL,Panoro Energy ASA,Energy
+PEP,"PepsiCo, Inc.",Consumer Defensive
+PEXIP.OL,Pexip Holding ASA,Technology
+PFE,Pfizer Inc.,Healthcare
+PG,The Procter & Gamble Company,Consumer Defensive
+PGR,The Progressive Corporation,Financial Services
+PHIA.AS,Koninklijke Philips N.V.,Healthcare
+PHO.OL,Photocure ASA,Healthcare
+PLCAN.OL,Pelican Aqua Holding Plc,Consumer Defensive
+PLD,"Prologis, Inc.",Real Estate
+PLGC.OL,Pelagic Credit Plc,Financial Services
+PLSV.OL,Paratus Energy Services Ltd.,Energy
+PLT.OL,poLight ASA,Technology
+PLTR,Palantir Technologies Inc.,Technology
+PM,Philip Morris International Inc.,Consumer Defensive
+PNDORA.CO,Pandora A/S,Consumer Cyclical
+PNOR.OL,PetroNor E&P ASA,Energy
+POL.OL,Polaris Media ASA,Communication Services
+POLAR.OL,Polar Resources AS,Basic Materials
+PPG.OL,Pioneer Property Group ASA,Real Estate
+PROT.OL,Protector Forsikring ASA,Financial Services
+PROXI.OL,Proximar Seafood AS,Consumer Defensive
+PRS.OL,Prosafe SE,Energy
+PSE.OL,Petrolia SE,Energy
+PUBLI.OL,PPI Public Property Invest AB (publ),Real Estate
+PYPL,"PayPal Holdings, Inc.",Financial Services
+PYRUM.OL,Pyrum Innovations AG,Industrials
+QCOM,QUALCOMM Incorporated,Technology
+QEC.OL,Questerre Energy Corporation,Energy
+RACE.MI,Ferrari N.V.,Consumer Cyclical
+REACH.OL,Reach Subsea ASA,Energy
+REFL.OL,ReFuels N.V.,Consumer Cyclical
+RHM.DE,Rheinmetall AG,Industrials
+RING.OL,SpareBank 1 Ringerike Hadeland,Financial Services
+RIO.L,Rio Tinto Group,Basic Materials
+RIVN,"Rivian Automotive, Inc.",Consumer Cyclical
+RMS.PA,Hermès International Société en commandite par actions,Consumer Cyclical
+ROGS.OL,Rogaland Sparebank,Financial Services
+ROM.OL,RomReal Limited,Real Estate
+ROMER.OL,Romerike Sparebank,Financial Services
+RR.L,Rolls-Royce Holdings plc,Industrials
+RTX,RTX Corporation,Industrials
+SAAB-B.ST,Saab AB (publ),Industrials
+SAGA.OL,Saga Pure ASA,Financial Services
+SALM.OL,SalMar ASA,Consumer Defensive
+SALME.OL,Salmon Evolution ASA,Consumer Defensive
+SAMPO.HE,Sampo Oyj,Financial Services
+SAN.MC,"Banco Santander, S.A.",Financial Services
+SAN.PA,Sanofi,Healthcare
+SAND.ST,Sandvik AB (publ),Industrials
+SAP.DE,SAP SE,Technology
+SATS.OL,Sats ASA,Consumer Cyclical
+SB1NO.OL,SpareBank 1 Sør-Norge ASA,Financial Services
+SB68.OL,Sparebank 68° Nord,Financial Services
+SBNOR.OL,Sparebanken Norge,Financial Services
+SBO.OL,Selvaag Bolig ASA,Real Estate
+SBUX,Starbucks Corporation,Consumer Cyclical
+SCANA.OL,Scana ASA,Industrials
+SCATC.OL,Scatec ASA,Utilities
+SCHW,The Charles Schwab Corporation,Financial Services
+SDSD.OL,S.D. Standard ETC Plc,Energy
+SEA1.OL,Sea1 Offshore Inc.,Energy
+SEB-A.ST,Skandinaviska Enskilda Banken AB (publ),Financial Services
+SHB-A.ST,Svenska Handelsbanken AB (publ),Financial Services
+SHEL.L,Shell plc,Energy
+SHOP,Shopify Inc.,Technology
+SIE.DE,Siemens Aktiengesellschaft,Industrials
+SKAND.OL,Skandia GreenPower AS,Utilities
+SKF-B.ST,AB SKF (publ),Industrials
+SKUE.OL,Skue Sparebank,Financial Services
+SLB,SLB N.V.,Energy
+SMCI,"Super Micro Computer, Inc.",Technology
+SMOP.OL,Smartoptics Group ASA,Technology
+SNI.OL,Stolt-Nielsen Limited,Industrials
+SNM.OL,ShaMaran Petroleum Ltd.,Energy
+SNOR.OL,SpareBank 1 Nordmøre,Financial Services
+SNOW,Snowflake Inc.,Technology
+SNTIA.OL,Sentia ASA,Industrials
+SO,The Southern Company,Utilities
+SOAG.OL,SpareBank 1 Østfold Akershus,Financial Services
+SOFF.OL,Solstad Offshore ASA,Energy
+SOFTX.OL,SoftOx Solutions AS,Healthcare
+SOGN.OL,Sogn Sparebank,Financial Services
+SOMA.OL,Solstad Maritime ASA,Energy
+SPG,"Simon Property Group, Inc.",Real Estate
+SPOG.OL,Sparebanken Øst,Financial Services
+SPOL.OL,SpareBank 1 Østlandet,Financial Services
+SPOT,Spotify Technology S.A.,Communication Services
+STB.OL,Storebrand ASA,Financial Services
+STECH.OL,Soiltech ASA,Industrials
+STLAM.MI,Stellantis N.V.,Consumer Cyclical
+STRO.OL,StrongPoint ASA,Industrials
+STST.OL,Stainless Tankers ASA,Industrials
+SU.PA,Schneider Electric S.E.,Industrials
+SUBC.OL,Subsea 7 S.A.,Energy
+SWED-A.ST,Swedbank AB (publ),Financial Services
+SWON.OL,SoftwareOne Holding AG,Technology
+T,AT&T Inc.,Communication Services
+TECH.OL,Techstep ASA,Technology
+TEF.MC,"Telefónica, S.A.",Communication Services
+TEKNA.OL,Tekna Holding ASA,Basic Materials
+TEL.OL,Telenor ASA,Communication Services
+TEL2-B.ST,Tele2 AB (publ),Communication Services
+TELIA.ST,Telia Company AB (publ),Communication Services
+TGS.OL,TGS ASA,Energy
+TGT,Target Corporation,Consumer Defensive
+TINDE.OL,Tinde Sparebank,Financial Services
+TMO,Thermo Fisher Scientific Inc.,Healthcare
+TMUS,"T-Mobile US, Inc.",Communication Services
+TOM.OL,Tomra Systems ASA,Industrials
+TRMED.OL,Thor Medical ASA,Healthcare
+TRSB.OL,Trøndelag Sparebank,Financial Services
+TSCO.L,Tesco PLC,Consumer Defensive
+TSLA,"Tesla, Inc.",Consumer Cyclical
+TSM,Taiwan Semiconductor Manufacturing Company Limited,Technology
+TTE.PA,TotalEnergies SE,Energy
+TXN,Texas Instruments Incorporated,Technology
+UBER,"Uber Technologies, Inc.",Technology
+UBSG.SW,UBS Group AG,Financial Services
+UCG.MI,UniCredit S.p.A.,Financial Services
+ULVR.L,Unilever PLC,Consumer Defensive
+UNH,UnitedHealth Group Incorporated,Healthcare
+UPM.HE,UPM-Kymmene Oyj,Basic Materials
+UPS,"United Parcel Service, Inc.",Industrials
+V,Visa Inc.,Financial Services
+VAR.OL,Vår Energi ASA,Energy
+VEI.OL,Veidekke ASA,Industrials
+VEND.OL,Vend Marketplaces ASA,Communication Services
+VISTN.OL,Vistin Pharma ASA,Healthcare
+VLCC.OL,Volare Shipping Ltd.,Industrials
+VOD.L,Vodafone Group Public Limited Company,Communication Services
+VOIM.OL,Voim ASA,Energy
+VOLV-B.ST,AB Volvo (publ),Industrials
+VOW.OL,Vow ASA,Industrials
+VOW3.DE,Volkswagen AG,Consumer Cyclical
+VTURA.OL,Ventura Offshore Holding Ltd.,Energy
+VVL.OL,Voss Veksel- og Landmandsbank ASA,Financial Services
+VWS.CO,Vestas Wind Systems A/S,Industrials
+VZ,Verizon Communications Inc.,Communication Services
+WAWI.OL,Wallenius Wilhelmsen ASA,Industrials
+WEST.OL,Western Bulk Chartering AS,Industrials
+WFC,Wells Fargo & Company,Financial Services
+WMT,Walmart Inc.,Consumer Defensive
+WSTEP.OL,Webstep ASA,Technology
+WWI.OL,Wilh. Wilhelmsen Holding ASA,Industrials
+XOM,ExxonMobil Holdings Corporation,Energy
+XPLRA.OL,Xplora Technologies AS,Consumer Cyclical
+YAR.OL,Yara International ASA,Basic Materials
+ZAP.OL,Zaptec ASA,Industrials
+ZENA.OL,Zenith Energy Ltd.,Energy
+ZLNA.OL,Zelluna ASA,Healthcare
+ZURN.SW,Zurich Insurance Group AG,Financial Services

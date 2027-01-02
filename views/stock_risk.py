@@ -54,7 +54,7 @@ def render() -> None:
               f"{percent(max(s * high, -1), 0)} to {percent(max(s * low, -1), 0)}")
              for s in SHOCKS],
             columns=[f"Fall in {symbol_name(index)}", "Expected fall in the stock", "95% interval"]),
-            hide_index=True)
+            hide_index=True, row_height=28)
         right.caption("Calculated from beta. The interval covers the uncertainty in beta, and the company's "
                       "own news comes on top.")
     st.caption("VaR 95% is the loss that was only exceeded on 1 of 20 days. More on credit is "

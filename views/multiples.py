@@ -61,28 +61,26 @@ def render() -> None:
     company = active()
     default = default_peers(company)
     tickers = pick_tickers("Peers", f"peers_{company.ticker}",
-                           ", ".join(default), default)
+                           default, default)
     peers, problems = load_peers([t for t in tickers if t != company.ticker])
     for problem in problems:
         st.warning(problem)
-    st.dataframe(table(company, peers), hide_index=True)
-    st.caption("P/E and EV use the last twelve months. Empty fields mean a loss, missing numbers "
+    comparison, value, total = st.tabs(["Comparison", "Value per share", "Total score"])
+    comparison.dataframe(table(company, peers), hide_index=True, row_height=28)
+    comparison.caption("P/E and EV use the last twelve months. Empty fields mean a loss, missing numbers "
                "or a multiple that does not suit the industry.")
 
-    left, right = st.columns([3, 2])
     ranges = market_ranges(company) + multiple_ranges(company, peers)
-    left.subheader(f"Value per share ({company.currency})")
     if ranges and company.price:
-        chart(left, charts.football_field(ranges, company.price, None))
-        left.caption("What the stock would be worth if priced like the others. The line is the median.")
+        chart(value, charts.football_field(ranges, company.price, None))
+        value.caption(f"Value per share in {company.currency} if the stock were priced like the others. The line is the median.")
     else:
-        left.info("Too little data.")
+        value.info("Too little data.")
     score = company_score(company)
-    right.subheader("Total score")
     if score.total is None:
-        right.info("Too little data.")
+        total.info("Too little data.")
     else:
-        right.metric("Of 100 possible", number(score.total))
-        chart(right, charts.score_bars(score.categories))
-        right.caption(f"Built on {percent(score.coverage, 0)} of the weights. The scales are professional "
+        total.metric("Of 100 possible", number(score.total))
+        chart(total, charts.score_bars(score.categories))
+        total.caption(f"Built on {percent(score.coverage, 0)} of the weights. The scales are professional "
                       "judgement and are found in `screener/score.py`.")

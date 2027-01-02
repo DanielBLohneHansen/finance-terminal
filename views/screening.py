@@ -21,25 +21,26 @@ PERCENT_MEASURES = {"EPS change", "ROIC", "EBIT margin", "Revenue growth",
 
 
 def _weights() -> dict[str, float]:
-    with st.expander("Weights in the total score"):
-        columns = st.columns(len(WEIGHTS))
+    with st.popover("Weights", width="stretch"):
+        columns = [*st.columns(3), *st.columns(3)]
         return {name: column.number_input(name, 0, 100, default, 5, key=f"weight_{name}")
                 for column, (name, default) in zip(columns, WEIGHTS.items())}
 
 
 def render() -> None:
-    st.write("Gives every possible target a total score from 0 to 100.")
-    acquirer_ticker = pick_company("Acquirer", "screen_acquirer", "EQNR.OL", "NFI.DEMO")
-    candidates = pick_tickers("Candidates", "candidates", "AKRBP.OL, VAR.OL, SUBC.OL, TGS.OL",
-                              [t for t in demo.COMPANIES if t != "NFI.DEMO"])
-    a, b, c = st.columns(3)
+    left, right = st.columns([1, 2])
+    with left:
+        acquirer_ticker = pick_company("Acquirer", "screen_acquirer", "EQNR.OL", "NFI.DEMO")
+    with right:
+        candidates = pick_tickers("Candidates", "candidates", ["AKRBP.OL", "VAR.OL", "SUBC.OL", "TGS.OL"],
+                                  [t for t in demo.COMPANIES if t != "NFI.DEMO"])
+    a, b, c, d = st.columns([3, 3, 2, 2], vertical_alignment="bottom")
     premium = a.slider("Premium (%)", 0, 100, 30, 5, key="screen_premium")
     stock = b.slider("Paid in stock (%), the rest is debt", 0, 100, 50, 10, key="screen_stock")
     basis = c.selectbox("Earnings basis", list(EARNINGS_BASES), index=2, key="screen_basis",
                         format_func=lambda x: EARNINGS_BASES[x][0])
-    weights = _weights()
-    if not acquirer_ticker:
-        return
+    with d:
+        weights = _weights()
     if not sum(weights.values()):
         st.error("At least one weight must be above zero.")
         return
@@ -89,15 +90,17 @@ def render() -> None:
         numeric = table.columns.drop(["Company", 'Altman Z"', "Alert"])
         table[numeric] = table[numeric].astype(float)
         one, whole = (lambda v: number(v, 1)), (lambda v: number(v))
-        st.dataframe(table.style.format({
+        ranking, behind = st.tabs(["Ranking", "Behind the score"])
+        ranking.dataframe(table.style.format({
             "Total score": whole, "Purchase price": whole, "P/E, chosen basis": one, "EV/EBITDA": one,
             "EPS effect (%)": lambda v: number(v, 1, sign=True),
             "Data coverage": lambda v: percent(v / 100, 0),
-        }), hide_index=True, placeholder=DASH)
-        st.caption(f"Amounts in millions of {acquirer.currency}. Data coverage is the share of the weights that have "
+        }), hide_index=True, row_height=28, placeholder=DASH)
+        ranking.caption(f"Total score from 0 to 100. Amounts in millions of {acquirer.currency}. Data coverage is the share of the weights that have "
                    f"numbers, and companies below {MIN_COVERAGE}% are at the bottom. An alert means that the company may be busy with another deal, "
                    "and does not affect the score.")
-        _breakdown(scores, list(table["Company"]))
+        with behind:
+            _breakdown(scores, list(table["Company"]))
     for note in notes:
         st.warning(note)
 
@@ -110,7 +113,6 @@ def on_basis_pe(target, basis: str) -> float | None:
 
 
 def _breakdown(scores: dict, names: list[str]) -> None:
-    st.subheader("What is behind the score?")
     # The key follows the list, so the choice is reset when the candidates change.
     name = st.selectbox("Company", names, key=f"breakdown_{'_'.join(sorted(names))}")
     score = scores[name]
@@ -127,4 +129,4 @@ def _breakdown(scores: dict, names: list[str]) -> None:
     right.dataframe(pd.DataFrame(
         [(category, measure, show(measure, value), number(points))
          for category, measure, value, points in score.details],
-        columns=["Category", "Target", "Value", "Points"]), hide_index=True)
+        columns=["Category", "Target", "Value", "Points"]), hide_index=True, row_height=28)

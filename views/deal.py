@@ -30,7 +30,7 @@ def pick_basis(companies: list[Company], key: str) -> str:
                         help="Acquisitions are usually judged on next year's estimate.")
 
 
-def _terms(target: Company) -> tuple[DealTerms | None, float]:
+def _terms(target: Company, extra) -> tuple[DealTerms | None, float]:
     a, b, c, d = st.columns(4)
     premium = percent_input(a, "Premium (%)", 30.0, "premium", high=300.0, step=5.0)
     stock = percent_input(b, "Paid in stock (%)", 50.0, "stock", step=5.0)
@@ -38,7 +38,7 @@ def _terms(target: Company) -> tuple[DealTerms | None, float]:
                          help="The rest is paid in cash.")
     synergies = d.number_input("Pre-tax synergies (m/year)", 0.0, value=0.0, step=50.0,
                                format="%g", key="synergies")
-    with st.expander("More assumptions"):
+    with extra.popover("More assumptions", width="stretch"):
         e, f, g = st.columns(3)
         rate = percent_input(e, "Interest on new debt (%)", 7.0, "rate", high=30.0, step=0.5)
         cash_yield = percent_input(f, "Lost return on cash (%)", 4.0, "cash_yield",
@@ -68,7 +68,6 @@ def _terms(target: Company) -> tuple[DealTerms | None, float]:
 def _shareholders(acquirer: Company, target: Company, terms: DealTerms, deal: DealResult,
                   synergy_value: float) -> None:
     """The value the bid moves between the owners, and what it means for your own portfolio."""
-    st.subheader("What does the bid mean for your portfolio?")
     change = holder_returns(acquirer, target, terms, deal, synergy_value)
     held = holdings.weights()
     pairs = [(acquirer, change.acquirer), (target, change.target)]
@@ -89,22 +88,21 @@ def _shareholders(acquirer: Company, target: Company, terms: DealTerms, deal: De
 
 
 def render() -> None:
-    left, right = st.columns(2)
+    left, right, choice, extra = st.columns([3, 3, 2, 2], vertical_alignment="bottom")
     with left:
         acquirer_ticker = pick_company("Acquirer", "acquirer", "EQNR.OL", "NFI.DEMO")
     with right:
         target_ticker = pick_company("Target company", "target", "AKRBP.OL", "HVS.DEMO")
-    if not (acquirer_ticker and target_ticker):
-        return
     if acquirer_ticker == target_ticker:
         st.info("Choose two different companies.")
         return
     acquirer = load(acquirer_ticker)
     target = to_currency(load(target_ticker), acquirer.currency)
-    terms, wacc = _terms(target)
+    terms, wacc = _terms(target, extra)
     if terms is None:
         return
-    basis = pick_basis([acquirer, target], "deal_basis")
+    with choice:
+        basis = pick_basis([acquirer, target], "deal_basis")
     acquirer, target = on_basis(acquirer, basis), on_basis(target, basis)
     deal = analyse_deal(acquirer, target, terms)
     unit = f"m {acquirer.currency}"
@@ -141,7 +139,9 @@ def render() -> None:
         st.warning(f"The cash need of {number(deal.cash_used)} is larger than the buyer's "
                    f"holdings of {number(acquirer.cash)} {unit}.")
 
-    left, right = st.columns(2)
+    effect, value_tab, owners, credit = st.tabs(["EPS effect", "Value creation", "Your portfolio",
+                                                 "Credit profile"])
+    left, right = effect.columns(2)
     left.markdown(f"**What drives the change in EPS?** ({acquirer.currency} per share)")
     chart(left, charts.eps_bridge(deal.standalone_eps, deal.bridge, deal.pro_forma_eps))
     right.markdown("**EPS effect by premium and financing**")
@@ -154,32 +154,33 @@ def render() -> None:
             sensitivity(acquirer, target, terms, premiums, stock_shares), premiums, stock_shares))
     if terms.synergies and deal.accretion is not None:
         phased = phased_accretion(acquirer, target, terms)
-        st.caption("With synergies phased in over three years, the EPS effect is " + ", ".join(
+        effect.caption("With synergies phased in over three years, the EPS effect is " + ", ".join(
             f"{percent(a, sign=True)} in year {i}" for i, a in enumerate(phased, 1)) + ".")
 
-    st.subheader("Does the acquisition create value?")
-    metrics([
-        (f"Premium and costs ({unit})", number(value.premium_paid)),
-        (f"Present value of synergies ({unit})", number(value.synergy_value)),
-        (f"Value for the buyer ({unit})", number(value.value_created, sign=True)),
-        ("ROIC / required return", f"{percent(value.roic)} / {percent(wacc)}"),
-    ])
-    if deal.eps_change >= 0 and value.value_created < 0:
-        st.info("EPS rises, but the synergies do not cover the premium. The rise comes from pricing or "
-                "financing, not from value creation.")
-    st.caption("Assumes that the target is fairly priced before the bid, and that the synergies last.")
+    with value_tab:
+        metrics([
+            (f"Premium and costs ({unit})", number(value.premium_paid)),
+            (f"Present value of synergies ({unit})", number(value.synergy_value)),
+            (f"Value for the buyer ({unit})", number(value.value_created, sign=True)),
+            ("ROIC / required return", f"{percent(value.roic)} / {percent(wacc)}"),
+        ])
+        if deal.eps_change >= 0 and value.value_created < 0:
+            st.info("EPS rises, but the synergies do not cover the premium. The rise comes from pricing or "
+                    "financing, not from value creation.")
+        st.caption("Assumes that the target is fairly priced before the bid, and that the synergies last.")
 
-    _shareholders(acquirer, target, terms, deal, value.synergy_value)
+    with owners:
+        _shareholders(acquirer, target, terms, deal, value.synergy_value)
 
-    st.subheader("Credit profile before and after")
-    combined = pro_forma_company(acquirer, target, terms, deal)
-    rows = {
-        "Net debt/EBITDA": lambda c: multiple(c.net_debt_ebitda),
-        "Interest coverage (EBIT)": lambda c: multiple(c.interest_coverage),
-        'Altman Z"': z_label,
-    }
-    st.dataframe(pd.DataFrame(
-        [(name, f(acquirer), f(target), f(combined)) for name, f in rows.items()],
-        columns=["", acquirer.name, target.name, "Combined"]), hide_index=True)
-    st.caption(f"The owners of {target.name} get {percent(deal.target_ownership)} of the "
-               "combined company.")
+    with credit:
+        combined = pro_forma_company(acquirer, target, terms, deal)
+        rows = {
+            "Net debt/EBITDA": lambda c: multiple(c.net_debt_ebitda),
+            "Interest coverage (EBIT)": lambda c: multiple(c.interest_coverage),
+            'Altman Z"': z_label,
+        }
+        st.dataframe(pd.DataFrame(
+            [(name, f(acquirer), f(target), f(combined)) for name, f in rows.items()],
+            columns=["", acquirer.name, target.name, "Combined"]), hide_index=True, row_height=28)
+        st.caption(f"The owners of {target.name} get {percent(deal.target_ownership)} of the "
+                   "combined company.")

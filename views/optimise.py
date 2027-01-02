@@ -57,7 +57,6 @@ def render(held: dict[str, float], returns: pd.DataFrame) -> None:
         base, source = 0.04, f"Set to 4%. {error}"
     a, b, c = st.columns([2, 1, 1])
     strategy = a.selectbox("Target", list(NAMES), format_func=NAMES.get, key="strategy")
-    a.caption(GOALS[strategy])
     lowest = float(np.ceil(100 / count))
     cap = percent_input(b, "Max per stock (%)", max(40.0, lowest), f"cap_{count}", low=lowest,
                         step=5.0)
@@ -80,17 +79,18 @@ def render(held: dict[str, float], returns: pd.DataFrame) -> None:
             ("Expected return", "return", percent), ("Volatility", "volatility", percent),
             ("Sharpe ratio", "sharpe", lambda x: number(x, 2)),
             ("Equals this many equal positions", "effective_holdings", lambda x: number(x, 1)))])
-    st.caption("Your portfolio → the proposal. Expected return builds on the last three "
+    st.caption(f"{GOALS[strategy]} The figures show your portfolio → the proposal. Expected return builds on the last three "
                "years and is very uncertain. Risk is easier to estimate.")
 
+    weights, tested_tab, why = st.tabs(["Proposed weights", "Would it have worked?",
+                                        "Why these weights?"])
     assets = metrics.asset_breakdown(proposal, est, rate, cap)
-    left, right = st.columns(2)
-    left.markdown("**Proposed weights**")
+    left, right = weights.columns(2)
     left.dataframe(pd.DataFrame([{
         "Stock": holdings.name(t), "Now": percent(own[t]), "Proposal": percent(r["weight"]),
         "Change (NOK)": number((r["weight"] - own[t]) * holdings.value(), sign=True),
         "Share of risk": percent(r["risk_share"], 0)} for t, r in assets.iterrows()]),
-        hide_index=True)
+        hide_index=True, row_height=28)
     left.button("Use the proposal", key="btn_use_weights", type="primary",
                 on_click=holdings.set_weights, args=(proposal.to_dict(),))
     right.markdown("**Risk and expected return**")
@@ -101,13 +101,15 @@ def render(held: dict[str, float], returns: pd.DataFrame) -> None:
         {name: (f["volatility"], f["return"]) for name, f in figures.items()
          if not (same and name == "Equal weight")}))
 
-    tested = _test(returns, strategy, rate, cap)
-    _explain(explain.build_facts(strategy, new, assets, rate, cap, figures["Equal weight"], tested))
+    with tested_tab:
+        tested = _test(returns, strategy, rate, cap)
+    with why:
+        _explain(explain.build_facts(strategy, new, assets, rate, cap, figures["Equal weight"],
+                                     tested))
 
 
 def _test(returns: pd.DataFrame, strategy: str, rate: float, cap: float) -> dict | None:
     """The methods traded forward in time. Returns the numbers the explanation may use."""
-    st.subheader("Would it have worked?")
     if len(returns) < WINDOW + 252:
         st.info("The test needs at least four years of shared prices.")
         return None
@@ -128,7 +130,7 @@ def _test(returns: pd.DataFrame, strategy: str, rate: float, cap: float) -> dict
         "Per year": percent(realized.loc[s, "annual_return"]),
         "Largest fall": percent(realized.loc[s, "max_drawdown"]),
         "Turnover": percent(realized.loc[s, "turnover"], 0)} for s in points.index]),
-        hide_index=True)
+        hide_index=True, row_height=28)
     certain = [NAMES[s] for s in gap.index if s != "equal_weight" and gap.loc[s, "low"] > 0]
     verdict = ("No method beats equal weight with statistical certainty here." if not certain
                else f"Certainly better than equal weight here: {', '.join(certain)}.")
@@ -143,7 +145,6 @@ def _test(returns: pd.DataFrame, strategy: str, rate: float, cap: float) -> dict
 
 
 def _explain(facts: dict) -> None:
-    st.subheader("Why these weights?")
     key = f"explained_{hash(str(facts))}"
     models = local_ai.installed_models()
     if models and st.button("Explain with local AI", key="btn_explain"):

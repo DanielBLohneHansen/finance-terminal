@@ -17,9 +17,9 @@ SERIES = (BLUE, ORANGE, "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "
 ZONE_COLORS = {SAFE: "#0aac23", GREY: "#fbb315", DISTRESS: "#dc3c3d"}
 
 
-def _style(fig: go.Figure, height: int = 340, **layout) -> go.Figure:
+def _style(fig: go.Figure, height: int = 300, **layout) -> go.Figure:
     fig.update_layout(
-        height=height, margin=dict(l=10, r=10, t=30, b=10),
+        height=height, margin=dict(l=8, r=8, t=24, b=8),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color=INK, size=13),
         separators=".,", hoverlabel=dict(bgcolor="#141414", font_color=INK),
         legend=dict(orientation="h", y=1.12, x=0), **layout,
@@ -140,7 +140,7 @@ def weight_vs_risk(weights: pd.Series, contributions: pd.Series) -> go.Figure:
         fig.add_bar(y=list(order), x=values, name=name, orientation="h", marker_color=color,
                     text=[percent(v / 100, 0) for v in values], textposition="outside",
                     cliponaxis=False, hovertemplate="%{y}: %{text}<extra>" + name + "</extra>")
-    _style(fig, height=110 + 60 * len(order), bargap=0.35, bargroupgap=0.08)
+    _style(fig, height=90 + 42 * len(order), bargap=0.35, bargroupgap=0.08)
     fig.update_layout(legend_traceorder="reversed")
     longest = max(contributions.max(), weights.max()) * 100
     fig.update_xaxes(visible=False, range=[min(0, contributions.min() * 115), longest * 1.15])
@@ -235,7 +235,7 @@ def football_field(ranges: list[ValueRange], price: float, offer: float | None) 
         fig.add_annotation(x=value, y=1, yref="paper", yanchor="bottom", showarrow=False,
                            xanchor="right" if name == "Price" else "left",
                            text=f"{name} {number(value, 0)}")
-    _style(fig, height=90 + 52 * len(ranges))
+    _style(fig, height=80 + 38 * len(ranges))
     low = min([r.low for r in ranges] + [price])
     high = max([r.high for r in ranges] + [offer or price])
     pad = (high - low) * 0.1
@@ -249,12 +249,12 @@ def score_bars(categories: dict[str, float | None]) -> go.Figure:
         y=[n for n, _ in shown], x=[v for _, v in shown], orientation="h", width=0.5,
         marker_color=BLUE, text=[number(v) for _, v in shown], textposition="outside",
         cliponaxis=False, hovertemplate="%{y}: %{text} of 100<extra></extra>"))
-    _style(fig, height=70 + 36 * len(shown), showlegend=False)
+    _style(fig, height=60 + 30 * len(shown), showlegend=False)
     fig.update_xaxes(range=[0, 108], tickvals=[0, 50, 100])
     return fig
 
 
-def price_lines(prices: pd.DataFrame, names: dict[str, str], unit: str, height: int = 340) -> go.Figure:
+def price_lines(prices: pd.DataFrame, names: dict[str, str], unit: str, height: int = 300) -> go.Figure:
     """One line per series. Color follows the place in the list, so the company is always first."""
     fig = go.Figure()
     for i, column in enumerate(prices):
@@ -270,7 +270,7 @@ def price_lines(prices: pd.DataFrame, names: dict[str, str], unit: str, height: 
     return fig
 
 
-def yield_curves(curves: dict[str, pd.Series], height: int = 340) -> go.Figure:
+def yield_curves(curves: dict[str, pd.Series], height: int = 300) -> go.Figure:
     fig = go.Figure()
     for i, (name, points) in enumerate(curves.items()):
         fig.add_scatter(x=list(points.index), y=points * 100, name=name, mode="lines+markers",
@@ -305,7 +305,7 @@ def value_heatmap(grid: list[list[float]], x: list[str], y: list[str], x_title: 
         colorscale=[[0, RED], [0.5, "#383838"], [1, BLUE]],
         text=[[show(v) for v in row] for row in grid], texttemplate="%{text}",
         textfont=dict(color="white", size=13), hovertemplate=hover + "<extra></extra>"))
-    _style(fig, height=110 + 42 * len(y))
+    _style(fig, height=90 + 42 * len(y))
     fig.update_xaxes(title=x_title, type="category")
     fig.update_yaxes(title=y_title, type="category")
     return fig
@@ -330,7 +330,7 @@ def risk_return(
         fig.add_scatter(x=[x * 100], y=[y * 100], mode="markers", name=name, text=[name],
                         marker=dict(color=color, size=14, line=dict(color=SURFACE, width=2)),
                         hovertemplate=hover)
-    _style(fig, height=380)
+    _style(fig, height=300)
     fig.update_xaxes(title="Volatility (%)")
     fig.update_yaxes(title="Expected return (%)")
     return fig

@@ -81,6 +81,7 @@ class Company:
     reported: tuple[tuple[str, float], ...] = ()  # last quarter, in the reporting currency
     period: str = ""
     note: str = ""  # caveats about the data
+    estimates_from: str = ""  # day of the analyst figures, when they are older than the rest
 
     @property
     def market_cap(self) -> float | None:

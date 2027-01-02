@@ -2,11 +2,13 @@ import json
 from pathlib import Path
 
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from screener import yahoo
+from screener import store, yahoo
 from screener.demo import COMPANIES
 from terminal import local_ai, sentiment
+from views import common
 from views.common import DEMO, LIVE
 
 APP = str(Path(__file__).parent.parent / "app.py")
@@ -16,17 +18,29 @@ PAGES = ["HOME", "DES", "CN", "GP", "RV", "DCF", "RISK", "WB", "YAS", "MA", "EQS
 @pytest.fixture(autouse=True)
 def offline(monkeypatch):
     """The tests use demo data, the word list and no local language model."""
-    monkeypatch.setattr(sentiment, "load_finbert", lambda: None)
+    monkeypatch.setattr(sentiment, "finbert_scores", lambda titles, wait: {})
+    monkeypatch.setattr(common, "_start_fetching", lambda ticker: None)
     monkeypatch.setattr(local_ai, "installed_models", lambda: [])
 
 
-def run(page):
+@pytest.fixture(autouse=True)
+def empty_cache():
+    st.cache_data.clear()
+
+
+def run(page, source=DEMO):
     app = AppTest.from_file(APP, default_timeout=60)
-    app.session_state["source"] = DEMO
+    app.session_state["source"] = source
     app.session_state["page"] = page
     app.run()
     assert not app.exception
     return app
+
+
+def type_in(box, text):
+    """Type free text, which the test tools only support for the listed options."""
+    box.options.append(text)
+    return box.set_value(text).run()
 
 
 def widget(items, label):
@@ -56,10 +70,70 @@ def test_every_demo_company(page):
     ("havstrøm", "HVS.DEMO", "HOME"), ("does-not-exist gp", "NFI.DEMO", "GP"), ("  ", "NFI.DEMO", "HOME")])
 def test_command_line(command, ticker, page):
     app = run("HOME")
-    app.text_input(key="command").set_value(command).run()
+    type_in(app.selectbox(key="command"), command)
     assert not app.exception
     assert (app.session_state["ticker"], app.session_state["page"]) == (ticker, page)
     assert ("Could not find" in texts(app.warning)) == command.startswith("does-not")
+
+
+@pytest.mark.parametrize("typed, page", [
+    ("TOM.OL", "HOME"), ("tomra", "HOME"), ("Tomra Systems ASA · TOM.OL", "HOME"), ("TOM.OL DCF", "DCF")])
+def test_real_company_is_found_from_the_demo(typed, page):
+    app = type_in(run("HOME").selectbox(key="command"), typed)
+    assert not app.exception and not app.warning
+    state = app.session_state
+    assert (state["ticker"], state["source"], state["page"]) == ("TOM.OL", LIVE, page)
+
+
+def test_page_suggestion_opens_the_page():
+    app = run("HOME")
+    app.selectbox(key="command").set_value("RISK · Stock risk").run()
+    assert app.session_state["page"] == "RISK" and app.session_state["source"] == DEMO
+
+
+def test_vague_search_offers_the_other_matches():
+    app = type_in(run("HOME", LIVE).selectbox(key="command"), "kongsberg")
+    others = [b for b in app.button if b.key.startswith("btn_other_")]
+    assert others and not app.exception
+    others[0].click().run()
+    assert app.session_state["ticker"] == others[0].key.removeprefix("btn_other_")
+
+
+@pytest.mark.parametrize("page", PAGES)
+def test_every_page_works_with_all_sources_down(page):
+    app = run(page, LIVE)
+    # MA warns about the deal and CDS about the collateral. News has no copy in the repository.
+    assert not app.error or page in ("MA", "CDS", "CN"), texts(app.error)
+    if page != "CDS":
+        assert "Last saved copy" in texts(app.info)
+
+
+def test_first_visit_without_any_source_opens_the_demo(monkeypatch, tmp_path):
+    for file in ("companies.csv", "curve-NO.json.gz", "curve-US.json.gz"):
+        (tmp_path / file).write_bytes((store.BUNDLED / file).read_bytes())
+    monkeypatch.setattr(store, "BUNDLED", tmp_path)
+    app = AppTest.from_file(APP, default_timeout=60).run()
+    assert not app.exception and not app.error
+    assert app.session_state["source"] == DEMO and "fictional" in texts(app.info)
+    app.radio(key="source").set_value(LIVE).run()  # asked for, so the reason is shown instead
+    assert "No source has prices" in texts(app.error) and not app.exception
+    app.button(key="btn_demo").click().run()
+    assert app.session_state["source"] == DEMO and not app.error and not app.exception
+
+
+def test_names_can_be_typed_in_the_portfolio():
+    app = run("PORT", LIVE)
+    box = app.multiselect(key="portfolio_live")
+    box.set_value([*box.value, "tomra", "no such company"]).run()
+    assert app.multiselect(key="portfolio_live").value[-1] == "TOM.OL"
+    assert "Could not find" in texts(app.warning) and not app.exception
+
+
+def test_wrong_name_keeps_the_last_company():
+    app = type_in(run("MA", LIVE).selectbox(key="target_live"), "no such company")
+    assert app.selectbox(key="target_live").value == "AKRBP.OL"
+    app = type_in(app.selectbox(key="target_live"), "tomra")
+    assert app.selectbox(key="target_live").value == "TOM.OL"
 
 
 def test_dashboard_panels_open_their_pages():
@@ -117,7 +191,7 @@ def test_zero_weights_and_empty_portfolio():
     assert not app.exception
 
 
-@pytest.mark.parametrize("view", ["Optimization", "Risk", "Companies"])
+@pytest.mark.parametrize("view", ["Optimization", "SPO", "Risk", "Companies"])
 def test_portfolio_views(view):
     app = run("PORT")
     app.session_state["portfolio_view"] = view
@@ -186,6 +260,7 @@ def test_source_failure_is_shown_not_raised(monkeypatch):
     monkeypatch.setattr("views.common.cached_company", fail)
     app = AppTest.from_file(APP, default_timeout=60)
     app.session_state["source"] = LIVE
+    app.session_state["opened"] = True  # the first visit opens the demo instead
     app.run()
     assert not app.exception
     assert "the source is down" in texts(app.error)

@@ -67,14 +67,19 @@ def wacc_inputs(company: Company) -> capital.CapitalCost | None:
 
 def render() -> None:
     company = active()
-    st.subheader("Required return (WACC)")
-    cost = wacc_inputs(company)
+    model, required = st.tabs(["DCF", "Required return (WACC)"])
+    with required:
+        cost = wacc_inputs(company)
     if cost:
-        metrics([("WACC", percent(cost.wacc)), ("Cost of equity", percent(cost.equity)),
-                 ("Cost of debt after tax", percent(cost.debt_after_tax)),
-                 ("Share of equity", percent(cost.equity_weight, 0))])
+        with required:
+            metrics([("WACC", percent(cost.wacc)), ("Cost of equity", percent(cost.equity)),
+                     ("Cost of debt after tax", percent(cost.debt_after_tax)),
+                     ("Share of equity", percent(cost.equity_weight, 0))])
+    with model:
+        _dcf(company, cost)
 
-    st.subheader("DCF")
+
+def _dcf(company: Company, cost: capital.CapitalCost | None) -> None:
     if company.is_financial:
         st.info("A DCF on free cash flow does not suit banks and other financial companies. Use "
                 "P/E and P/B in RV, and the cost of equity instead of WACC.")
@@ -119,7 +124,7 @@ def render() -> None:
     rows += [("Terminal value", percent(terminal), "", number(result.terminal)),
              ("Net debt", "", "", number(-result.net_debt))]
     left.dataframe(pd.DataFrame(rows, columns=["", "Growth", "Cash flow", "Present value"]),
-                   hide_index=True)
+                   hide_index=True, row_height=28)
     left.caption(f"{percent(result.terminal_share, 0)} of the value lies after year 5, so perpetual growth "
                  "and the required return matter a lot.")
     right.markdown(f"**Value per share ({company.currency})**")

@@ -40,25 +40,29 @@ def render() -> None:
     curves, problems = load_all()
     for problem in problems:
         st.warning(problem)
-    if curves:
-        st.dataframe(table(curves), hide_index=True)
-        st.caption("The changes are for the ten-year yield, in basis points. 100 basis points is one "
-                   "percentage point. Sources: " + ", ".join(k.source for k in curves.values()) + ".")
-        left, right = st.columns(2)
-        left.markdown("**Yield curves**")
-        chart(left, charts.yield_curves({CURVES[c]: k.latest for c, k in curves.items()}))
-        right.markdown("**Ten-year yield, last year (%)**")
-        history = pd.DataFrame({c: k.history[10.0] * 100 for c, k in curves.items()
-                                if 10.0 in k.history}).sort_index().ffill()
-        chart(right, charts.price_lines(history, CURVES, "Per cent"))
-        for c, k in curves.items():
-            slope = k.at(10) - k.at(3)
-            if slope < 0:
-                st.write(f"**{CURVES[c]} has an inverted yield curve:** the ten-year yield is "
-                         f"{number(-slope * 10_000)} basis points lower than the three-year yield. "
-                         "The market then expects lower rates ahead.")
-    if is_live():
-        st.subheader("Other countries, ten-year yield")
+    daily, monthly = st.tabs(["Yield curves", "Other countries"])
+    with daily:
+        if curves:
+            st.dataframe(table(curves), hide_index=True, row_height=28)
+            st.caption("The changes are for the ten-year yield, in basis points. 100 basis points is one "
+                       "percentage point. Sources: " + ", ".join(k.source for k in curves.values()) + ".")
+            left, right = st.columns(2)
+            left.markdown("**Yield curves**")
+            chart(left, charts.yield_curves({CURVES[c]: k.latest for c, k in curves.items()}))
+            right.markdown("**Ten-year yield, last year (%)**")
+            history = pd.DataFrame({c: k.history[10.0] * 100 for c, k in curves.items()
+                                    if 10.0 in k.history}).sort_index().ffill()
+            chart(right, charts.price_lines(history, CURVES, "Per cent"))
+            for c, k in curves.items():
+                slope = k.at(10) - k.at(3)
+                if slope < 0:
+                    st.write(f"**{CURVES[c]} has an inverted yield curve:** the ten-year yield is "
+                             f"{number(-slope * 10_000)} basis points lower than the three-year yield. "
+                             "The market then expects lower rates ahead.")
+    with monthly:
+        if not is_live():
+            st.info("Choose Real companies to see these.")
+            return
         rows = []
         for country, name in MONTHLY.items():
             try:
@@ -69,5 +73,5 @@ def render() -> None:
             except DataError:
                 rows.append((name, DASH, DASH, DASH))
         st.dataframe(pd.DataFrame(rows, columns=["Country", "10 years", "1 year (bp)", "Month"]),
-                     hide_index=True)
+                     hide_index=True, row_height=28)
         st.caption("Monthly averages from the OECD through FRED. They lag by one to two months.")

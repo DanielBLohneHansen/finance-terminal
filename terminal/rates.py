@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 import requests
 
+from screener import store
 from screener.safety import download
 from screener.yahoo import DataError
 
@@ -28,6 +29,7 @@ CURVES = {"NO": "Norway", "US": "USA", "EU": "Euro area"}
 # Ten-year yield from the OECD through FRED. Monthly, so it lags a little.
 MONTHLY = {"SE": "Sweden", "DK": "Denmark", "DE": "Germany", "GB": "United Kingdom",
            "JP": "Japan", "CH": "Switzerland"}
+COUNTRIES = CURVES | MONTHLY
 CURRENCY_COUNTRY = {"NOK": "NO", "USD": "US", "EUR": "EU", "SEK": "SE", "DKK": "DK",
                     "GBP": "GB", "JPY": "JP", "CHF": "CH"}
 
@@ -62,7 +64,7 @@ class Curve:
 
 def _get(url: str, **params) -> str:
     try:
-        return download(url, params=params).decode("utf-8-sig")
+        return download(url, timeout=8, params=params).decode("utf-8-sig")
     except (requests.RequestException, UnicodeDecodeError) as error:
         raise DataError(f"The yield source did not answer as expected: {error}") from error
 
@@ -125,7 +127,7 @@ def _treasury_years(today: date) -> list[str]:
     return texts
 
 
-def load_curve(country: str) -> Curve:
+def _fetch_curve(country: str) -> Curve:
     """Daily yield curve for Norway, the US or the euro area, about one year back."""
     today = date.today()
     start = (today - timedelta(days=400)).isoformat()
@@ -139,6 +141,19 @@ def load_curve(country: str) -> Curve:
     raise DataError(f"No daily yield curve for {country}")
 
 
+def load_curve(country: str) -> Curve:
+    """The curve from the source, or the last saved copy if the source is down."""
+    def fetch() -> dict:
+        curve = _fetch_curve(country)
+        rows = curve.history.round(6).astype(object).where(curve.history.notna(), None)
+        return {"source": curve.source, "day": [f"{d:%Y-%m-%d}" for d in rows.index],
+                "years": [float(y) for y in rows.columns], "yields": rows.values.tolist()}
+
+    raw = store.latest(f"curve-{country}", [fetch], (DataError,))
+    return Curve(country, raw["source"], pd.DataFrame(
+        raw["yields"], index=pd.to_datetime(raw["day"]), columns=raw["years"], dtype=float))
+
+
 def parse_fred(text: str) -> pd.Series:
     raw = pd.read_csv(io.StringIO(text), index_col=0, parse_dates=True, na_values=".")
     return raw.iloc[:, 0].dropna() / 100
@@ -146,10 +161,14 @@ def parse_fred(text: str) -> pd.Series:
 
 def load_ten_year(country: str) -> pd.Series:
     """Monthly ten-year yield for countries without a daily curve here."""
-    series = parse_fred(_get(FRED, id=f"IRLTLT01{country}M156N"))
-    if series.empty:
-        raise DataError(f"Found no yield for {country}")
-    return series
+    def fetch() -> dict:
+        series = parse_fred(_get(FRED, id=f"IRLTLT01{country}M156N")).iloc[-120:]
+        if series.empty:
+            raise DataError(f"Found no yield for {country}")
+        return {"day": [f"{d:%Y-%m-%d}" for d in series.index], "yield": series.tolist()}
+
+    raw = store.latest(f"yield-{country}", [fetch], (DataError,))
+    return pd.Series(raw["yield"], index=pd.to_datetime(raw["day"]), dtype=float)
 
 
 def demo_curve(country: str) -> Curve:

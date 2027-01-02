@@ -75,7 +75,7 @@ def test_word_list(title, label):
 
 def test_model_reads_english_and_word_list_reads_norwegian():
     readings = sentiment.read([item("Shares plunge"), item("Aksjen øker og resultatet er bedre")],
-                              lambda texts: [-0.9] * len(texts))
+                              lambda titles: dict.fromkeys(titles, -0.9))
     assert [r.method for r in readings] == [sentiment.FINBERT, sentiment.WORDS]
     assert readings[0].score == -0.9
 

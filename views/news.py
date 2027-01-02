@@ -30,11 +30,13 @@ def _points(title: str, points: list[local_ai.Point]) -> None:
 
 
 def _ai_review(company, report, items) -> None:
-    st.subheader("Review with local AI")
     models = local_ai.installed_models()
     if not models:
-        st.info("The free AI review needs Ollama running on the machine that runs the app. "
-                f"Install it from ollama.com and run `ollama pull {local_ai.MODEL}`.")
+        st.markdown("**Only on your own machine.** An open language model can read the report and the news, and "
+                    "write a summary with strengths, risks and questions to ask. It is free and runs locally, "
+                    "so it is switched off on the web.")
+        st.caption(f"Start the app on your own machine, install Ollama from ollama.com and run "
+                   f"`ollama pull {local_ai.MODEL}`.")
         return
     st.caption("An open language model reads the news and the most important pages of the report. It is "
                "free, and nothing leaves the machine. It can take a few minutes.")
@@ -64,8 +66,8 @@ def _ai_review(company, report, items) -> None:
 
 
 def _sentiment(items) -> None:
-    readings = read_sentiment(items)
-    st.subheader("Sentiment")
+    with st.spinner("Reading the headlines with FinBERT …"):
+        readings = read_sentiment(items, wait=20)
     score = sentiment.overall(readings, today())
     if score is None:
         st.info("No news to read.")
@@ -82,11 +84,11 @@ def _sentiment(items) -> None:
         ["mean", "count"])
     chart(right, charts.sentiment_bars(list(weekly.index), list(weekly["mean"]),
                                        [f"{n} stories" for n in weekly["count"]]))
-    with st.expander(f"All {len(readings)} stories with sentiment"):
+    with st.container():
         st.dataframe(pd.DataFrame([{
             "Date": r.item.published, "Sentiment": r.label, "Score": r.score,
             "Title": r.item.title, "Source": r.item.source, "Read with": r.method,
-            "Link": r.item.url or None} for r in readings]), hide_index=True, placeholder="–",
+            "Link": r.item.url or None} for r in readings]), hide_index=True, row_height=28, placeholder="–",
             column_config=_link_column() | {
                 "Date": st.column_config.DateColumn(format="D MMM YYYY"),
                 "Score": st.column_config.NumberColumn(format="%.2f")})
@@ -98,50 +100,54 @@ def render() -> None:
     found = scan_news(items)
     deal_warning(company, items)
 
-    _sentiment(items)
-    st.subheader("Events last year")
-    metrics([
-        ("Stories read", number(len(items))),
-        ("Positive findings", number(sum(s.weight > 0 for s in found))),
-        ("Negative findings", number(sum(s.weight < 0 for s in found))),
-        ("News balance", number(news_balance(found, today()), 1, sign=True)),
-    ])
-    if found:
-        marks = {1: "▲ Positive", 0: "● Neutral", -1: "▼ Negative"}
-        st.dataframe(pd.DataFrame([{
-            "Date": s.published, "Finding": s.label,
-            "Direction": marks[(s.weight > 0) - (s.weight < 0)],
-            "Excerpt": s.excerpt, "Source": s.source, "Link": s.url or None,
-        } for s in found]), hide_index=True, placeholder="–",
-            column_config=_link_column() | {"Date": st.column_config.DateColumn(
-                format="D MMM YYYY"), "Excerpt": st.column_config.TextColumn(width="large")})
-    else:
-        st.info("None of the rules matched the news.")
+    mood, events, latest, review = st.tabs(["Sentiment", "Events last year", "Latest report",
+                                            "AI review"])
+    with mood:
+        _sentiment(items)
+    with events:
+        metrics([
+            ("Stories read", number(len(items))),
+            ("Positive findings", number(sum(s.weight > 0 for s in found))),
+            ("Negative findings", number(sum(s.weight < 0 for s in found))),
+            ("News balance", number(news_balance(found, today()), 1, sign=True)),
+        ])
+        if found:
+            marks = {1: "▲ Positive", 0: "● Neutral", -1: "▼ Negative"}
+            st.dataframe(pd.DataFrame([{
+                "Date": s.published, "Finding": s.label,
+                "Direction": marks[(s.weight > 0) - (s.weight < 0)],
+                "Excerpt": s.excerpt, "Source": s.source, "Link": s.url or None,
+            } for s in found]), hide_index=True, row_height=28, placeholder="–",
+                column_config=_link_column() | {"Date": st.column_config.DateColumn(
+                    format="D MMM YYYY"), "Excerpt": st.column_config.TextColumn(width="large")})
+        else:
+            st.info("None of the rules matched the news.")
 
-    st.subheader("Latest report")
-    annual = st.radio("Report", ["Quarterly report", "Annual report"], horizontal=True,
-                      label_visibility="collapsed", key="report_kind") == "Annual report"
-    report = load_report(company, annual)
-    if report is None:
-        st.info("Could not find the report. The sources cover Oslo Børs and companies that report to "
-                "the US SEC.")
-    else:
-        link = f" · [Open the source]({report.url})" if report.url else ""
-        unread = f" · {report.unreadable} pages without readable text" if report.unreadable else ""
-        st.caption(f"{markdown_safe(report.title)} · {report.published:%d %b %Y} · "
-                   f"{len(report.pages)} pages{unread}{link}")
-        if not annual and report.url and company.reported:
-            checks = [(name, number_in_text(value, report.text))
-                      for name, value in company.reported if abs(value) >= 100]
-            if checks:
-                st.write("**Yahoo figures checked against the report:** " + ", ".join(
-                    f"{name.lower()} {'✓ found' if ok else '– not found'}"
-                    for name, ok in checks) + ".")
-                st.caption("\"Not found\" means that the number is not in the report in the same form. "
-                           "This can be due to a different definition, rounding or errors at Yahoo.")
-        findings = scan_report(report)
-        if findings:
-            st.markdown("\n".join(
-                f"- **{f.topic}**, page {f.page}: {markdown_safe(f.excerpt)}" for f in findings))
-            st.caption("The excerpts show where the topic is mentioned. They do not replace reading the report.")
-    _ai_review(company, report, items)
+    with latest:
+        annual = st.radio("Report", ["Quarterly report", "Annual report"], horizontal=True,
+                          label_visibility="collapsed", key="report_kind") == "Annual report"
+        report = load_report(company, annual)
+        if report is None:
+            st.info("Could not find the report. The sources cover Oslo Børs and companies that report to "
+                    "the US SEC.")
+        else:
+            link = f" · [Open the source]({report.url})" if report.url else ""
+            unread = f" · {report.unreadable} pages without readable text" if report.unreadable else ""
+            st.caption(f"{markdown_safe(report.title)} · {report.published:%d %b %Y} · "
+                       f"{len(report.pages)} pages{unread}{link}")
+            if not annual and report.url and company.reported:
+                checks = [(name, number_in_text(value, report.text))
+                          for name, value in company.reported if abs(value) >= 100]
+                if checks:
+                    st.write("**Yahoo figures checked against the report:** " + ", ".join(
+                        f"{name.lower()} {'✓ found' if ok else '– not found'}"
+                        for name, ok in checks) + ".")
+                    st.caption("\"Not found\" means that the number is not in the report in the same form. "
+                               "This can be due to a different definition, rounding or errors at Yahoo.")
+            findings = scan_report(report)
+            if findings:
+                st.markdown("\n".join(
+                    f"- **{f.topic}**, page {f.page}: {markdown_safe(f.excerpt)}" for f in findings))
+                st.caption("The excerpts show where the topic is mentioned. They do not replace reading the report.")
+    with review:
+        _ai_review(company, report, items)

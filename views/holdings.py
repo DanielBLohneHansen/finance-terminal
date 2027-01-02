@@ -5,11 +5,10 @@ from __future__ import annotations
 import streamlit as st
 
 from screener import demo
-from screener.safety import parse_tickers
 
 from .common import is_live
 
-LIVE_DEFAULT = "EQNR.OL, DNB.OL, MOWI.OL, TEL.OL"
+LIVE_DEFAULT = ["EQNR.OL", "DNB.OL", "MOWI.OL", "TEL.OL"]
 DEMO_DEFAULT = ["NFI.DEMO", "FJD.DEMO", "HVS.DEMO", "SKB.DEMO"]
 
 
@@ -17,8 +16,7 @@ def tickers() -> list[str]:
     state = st.session_state
     if not is_live():
         return list(state.get("portfolio", DEMO_DEFAULT))
-    raw = state.get("portfolio_live", LIVE_DEFAULT)
-    return parse_tickers(raw)[0]
+    return list(state.get("portfolio_live", LIVE_DEFAULT))
 
 
 def weight_key(ticker: str) -> str:
@@ -52,10 +50,7 @@ def add(ticker: str) -> None:
     for t, w in zip(owned, current):
         state[weight_key(t)] = round(w, 1)
     state[weight_key(ticker)] = round(sum(current) / len(current), 1) if owned else 100.0
-    if is_live():
-        state["portfolio_live"] = ", ".join([*owned, ticker])
-    else:
-        state["portfolio"] = [*owned, ticker]
+    state["portfolio_live" if is_live() else "portfolio"] = [*owned, ticker]
 
 
 def name(ticker: str) -> str:

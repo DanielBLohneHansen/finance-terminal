@@ -11,7 +11,7 @@ import io
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlparse
 
@@ -19,8 +19,9 @@ import requests
 import yfinance as yf
 from pypdf import PdfReader
 
+from . import store
 from .safety import download, https_link
-from .yahoo import DataError
+from .yahoo import DataError, yahoo_search
 
 NEWSWEB_API = "https://api3.oslo.oslobors.no/v1/newsreader"
 NEWSWEB_PAGE = "https://newsweb.oslobors.no/message/{}"
@@ -72,9 +73,9 @@ class Report:
 def _newsweb(path: str, **params) -> dict:
     try:
         # The API uses POST for read-only lookups too.
-        return json.loads(download(f"{NEWSWEB_API}/{path}", "POST", params=params))["data"]
+        return json.loads(download(f"{NEWSWEB_API}/{path}", "POST", timeout=8, params=params))["data"]
     except (requests.RequestException, ValueError, KeyError) as error:
-        raise DataError(f"NewsWeb did not answer as expected: {error}") from error
+        raise DataError("No news source answered. Try again in a few minutes.") from error
 
 
 def newsweb_issuer(ticker: str) -> int | None:
@@ -199,10 +200,14 @@ def about_company(title: str, name: str) -> bool:
 
 
 def media_news(name: str) -> list[NewsItem]:
+    query = short_name(name)
     try:
-        raw = yf.Search(short_name(name), max_results=1, news_count=25).news
-    except Exception as error:
-        raise DataError(f"Could not fetch news from Yahoo Finance: {error}") from error
+        raw = yahoo_search(query, quotes=1, news=25)["news"]
+    except DataError:
+        try:
+            raw = yf.Search(query, max_results=1, news_count=25).news
+        except Exception as error:
+            raise DataError("Could not fetch news from Yahoo Finance") from error
     return [NewsItem(datetime.fromtimestamp(n["providerPublishTime"], timezone.utc).date(),
                      n["title"], n.get("publisher") or "Yahoo Finance", n.get("link", ""))
             for n in raw if about_company(n["title"], name)]
@@ -240,14 +245,34 @@ def sec_report(ticker: str, kinds: tuple[str, ...]) -> Report | None:
 
 # --- Combined -----------------------------------------------------------------
 
-def load_news(ticker: str, name: str) -> list[NewsItem]:
-    """Exchange filings and media coverage, newest first."""
-    issuer = newsweb_issuer(ticker)
-    items = newsweb_news(newsweb_messages(issuer)) if issuer else []
+def _fetch_news(ticker: str, name: str) -> list[NewsItem]:
+    """Exchange filings and media coverage, newest first. One of the two sources is enough."""
+    def filings() -> list[NewsItem]:
+        issuer = newsweb_issuer(ticker)
+        return newsweb_news(newsweb_messages(issuer)) if issuer else []
+
+    found, problems = [], []
+    for source in (filings, lambda: media_news(name)):
+        try:
+            found.append(source())
+        except DataError as error:
+            problems.append(error)
+    items = sum(found, [])
+    if problems and not items:
+        raise problems[0]
     unique: dict[str, NewsItem] = {}  # the same story from several sources counts once, the exchange first
-    for n in items + media_news(name):
+    for n in items:
         unique.setdefault(re.sub(r"\W", "", n.title).casefold(), n)
     return sorted(unique.values(), key=lambda n: n.published, reverse=True)
+
+
+def load_news(ticker: str, name: str) -> list[NewsItem]:
+    """The news, or the headlines from the last time a source answered."""
+    def fetch() -> list[dict]:
+        return [asdict(n) | {"published": n.published.isoformat()} for n in _fetch_news(ticker, name)]
+
+    return [NewsItem(**n | {"published": date.fromisoformat(n["published"])})
+            for n in store.latest(f"news-{ticker}", [fetch], (DataError,))]
 
 
 def load_report(ticker: str, annual: bool = False) -> Report | None:

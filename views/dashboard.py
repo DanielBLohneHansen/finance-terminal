@@ -15,18 +15,24 @@ from .common import (
     active, chart, go_to, home_index, load_news, markdown_safe, read_sentiment, today,
 )
 
-HEIGHT = 440
 ARROWS = {"Positive": ":green[▲]", "Negative": ":red[▼]", "Neutral": "●"}
 
 
-def _panel(container, title: str, codes: dict[str, str], content: Callable) -> None:
-    """One panel. A source that is down only stops its own panel."""
-    with container.container(border=True, height=HEIGHT, key=f"panel_{title}"):
+def _panel(container, title: str, codes: dict[str, str]):
+    """The frame of one panel, with links to its pages."""
+    panel = container.container(border=True, key=f"panel_{title}")
+    with panel:
         with st.container(horizontal=True, vertical_alignment="center"):
             st.markdown(f"**:orange[{title}]**")
             for code, name in codes.items():
                 st.button(f"{code} ›", key=f"btn_{title}_{code}", help=name, type="tertiary",
                           on_click=go_to, args=(code,))
+    return panel
+
+
+def _fill(panel, content: Callable) -> None:
+    """A source that is down only stops its own panel."""
+    with panel:
         try:
             content()
         except (ValueError, DataError) as error:
@@ -51,9 +57,10 @@ def _news() -> None:
 def _rates() -> None:
     curves, problems = world_rates.load_all()
     if curves:
-        chart(st, charts.yield_curves({CURVES[c]: k.latest for c, k in curves.items()}, 220))
-        st.dataframe(world_rates.table(curves)[["Country", "3M", "10 years", "1 week (bp)"]],
-                     hide_index=True)
+        left, right = st.columns([3, 2])
+        chart(left, charts.yield_curves({CURVES[c]: k.latest for c, k in curves.items()}, 200))
+        right.dataframe(world_rates.table(curves)[["Country", "3M", "10 years", "1 week (bp)"]],
+                        hide_index=True, row_height=28)
     for problem in problems:
         st.caption(problem)
 
@@ -65,7 +72,7 @@ def _price() -> None:
                                       key="home_period", label_visibility="collapsed") or "1Y"
         compare = st.toggle("Against index", key="home_compare")
     symbols = [company.ticker] + ([home_index(company.ticker)] if compare else [])
-    graph.draw(st, symbols, period, 310, company.currency)
+    graph.draw(st, symbols, period, company.currency)
 
 
 def _multiples() -> None:
@@ -75,15 +82,18 @@ def _multiples() -> None:
         st.markdown(f"Total score: **{number(score.total)} of 100**")
     peers, _ = multiples.load_peers(multiples.default_peers(company))
     table = multiples.table(company, peers)
-    st.dataframe(table[["Company", "P/E", "P/E next year", "EV/EBITDA", "P/B"]], hide_index=True)
+    st.dataframe(table[["Company", "P/E", "P/E next year", "EV/EBITDA", "P/B"]], hide_index=True, row_height=28)
     st.caption(f"ROIC {percent(company.roic)} · EBIT margin {percent(company.ebit_margin)} · "
                f"Net debt/EBITDA {number(company.net_debt_ebitda, 1)}")
 
 
 def render() -> None:
-    top, bottom = st.columns(2), st.columns(2)
-    _panel(top[0], "News", {"CN": "News and reports"}, _news)
-    _panel(top[1], "Risk-free rate", {"WB": "Government yields", "YAS": "Bond"}, _rates)
-    _panel(bottom[0], "Price", {"GP": "Chart", "RISK": "Risk"}, _price)
-    _panel(bottom[1], "Multiples", {"RV": "Multiples", "DCF": "WACC and DCF",
-                                    "DES": "Company and credit"}, _multiples)
+    home = st.container(key="home")  # a grid, see views/layout.py
+    news = _panel(home, "News", {"CN": "News and reports"})
+    rates = _panel(home, "Risk-free rate", {"WB": "Government yields", "YAS": "Bond"})
+    price = _panel(home, "Price", {"GP": "Chart", "RISK": "Risk"})
+    peers = _panel(home, "Multiples", {"RV": "Multiples", "DCF": "WACC and DCF",
+                                       "DES": "Company and credit"})
+    # The quickest sources first, so there is something to look at while the rest loads.
+    for panel, content in ((price, _price), (rates, _rates), (peers, _multiples), (news, _news)):
+        _fill(panel, content)

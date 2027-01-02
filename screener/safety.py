@@ -16,13 +16,6 @@ def valid_ticker(ticker: str) -> bool:
     return bool(_TICKER.fullmatch(ticker))
 
 
-def parse_tickers(text: str) -> tuple[list[str], list[str]]:
-    """(tickers, rejected) from a comma-separated list, in the order typed."""
-    typed = list(dict.fromkeys(t.strip().upper() for t in text.split(",") if t.strip()))
-    valid = [t for t in typed if valid_ticker(t)]
-    return valid[:MAX_TICKERS], [t for t in typed if not valid_ticker(t)] + valid[MAX_TICKERS:]
-
-
 def https_link(url: str | None) -> str:
     """The link if it is plain https, otherwise an empty string."""
     if not url or not re.fullmatch(r"https://[^\s<>\"'`\\()\[\]]+", url):
